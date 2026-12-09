@@ -54,13 +54,6 @@ async def create_or_update_parser_config(
         return await crud.create_parser_config(db, current_user.id, data)
 
 
-@router.get("/conflicts", response_model=list[ScheduleConflictResponse])
-async def get_conflicts(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_teacher)):
-    """Получить неразрешённые конфликты"""
-    conflicts = await crud.get_unresolved_conflicts(db, current_user.id)
-    return conflicts
-
-
 @router.post("/conflicts/{conflict_id}/resolve", response_model=ScheduleConflictResponse)
 async def resolve_conflict(
     conflict_id: UUID,
