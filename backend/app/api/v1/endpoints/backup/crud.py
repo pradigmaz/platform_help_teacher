@@ -82,7 +82,16 @@ async def list_backups(
     service: BackupService = Depends(get_backup_service),
 ):
     """List all available backups."""
-    backups = await service.list_backups()
+    from app.core.config import settings
+
+    if settings.is_local_teacher_mode and not settings.MINIO_ROOT_USER:
+        return BackupListResponse(backups=[], total=0)
+    try:
+        backups = await service.list_backups()
+    except Exception:
+        if settings.is_local_teacher_mode:
+            return BackupListResponse(backups=[], total=0)
+        raise
     return BackupListResponse(
         backups=[BackupInfo(name=b.name, key=b.key, size=b.size, created_at=b.created_at) for b in backups],
         total=len(backups),

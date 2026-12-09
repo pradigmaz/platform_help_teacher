@@ -7,6 +7,11 @@ export interface AuthStatusResponse {
   user: User | null;
 }
 
+export interface AuthModeResponse {
+  app_mode: 'full' | 'local_teacher';
+  local_login_enabled: boolean;
+}
+
 export const AuthAPI = {
   login: async (
     otp: string,
@@ -36,6 +41,11 @@ export const AuthAPI = {
 
   status: async () => {
     const { data } = await api.get<AuthStatusResponse>('/auth/status');
+    return data;
+  },
+
+  mode: async () => {
+    const { data } = await api.get<AuthModeResponse>('/auth/mode');
     return data;
   },
 

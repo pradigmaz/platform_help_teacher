@@ -18,11 +18,12 @@ def check_deployment_settings():
     if len(settings.SECRET_KEY) < 32 or settings.SECRET_KEY == "dev_secret_key_change_in_prod":
         errors.append("CRITICAL: SECRET_KEY is weak or default!")
 
-    webhook = settings.TELEGRAM_WEBHOOK_URL
-    if not webhook:
-        errors.append("CRITICAL: TELEGRAM_WEBHOOK_URL is missing!")
-    elif "ngrok" in webhook or "localhost" in webhook:
-        errors.append(f"CRITICAL: Using dev webhook ({webhook}) in production!")
+    if not settings.is_local_teacher_mode:
+        webhook = settings.TELEGRAM_WEBHOOK_URL
+        if not webhook:
+            errors.append("CRITICAL: TELEGRAM_WEBHOOK_URL is missing!")
+        elif "ngrok" in webhook or "localhost" in webhook:
+            errors.append(f"CRITICAL: Using dev webhook ({webhook}) in production!")
 
     if errors:
         for err in errors:

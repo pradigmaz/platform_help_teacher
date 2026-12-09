@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { AuthAPI, ApiError } from '@/lib/api';
+import { isLocalTeacherMode } from '@/lib/appMode';
 import { primeAuthFingerprint } from '@/lib/fingerprint/adapter';
 import { ZodError } from 'zod';
 import { AxiosError } from 'axios';
@@ -37,6 +38,8 @@ interface UseAutoLoginResult {
   devLogin: () => Promise<void>;
   /** Whether dev login shortcut should be shown */
   canUseDevLogin: boolean;
+  /** Whether app is running in local_teacher mode */
+  isLocalMode: boolean;
 }
 
 /**
@@ -49,12 +52,22 @@ export function useAutoLogin(options: UseAutoLoginOptions = {}): UseAutoLoginRes
   const [rememberDevice, setRememberDevice] = useState(false);
   const [loading, setLoading] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [isLocalMode, setIsLocalMode] = useState<boolean>(() => isLocalTeacherMode());
   const router = useRouter();
   const loginAttemptedRef = useRef(false);
-  const canUseDevLogin = process.env.NODE_ENV === 'development';
+  const canUseDevLogin = process.env.NODE_ENV === 'development' || isLocalMode;
 
   useEffect(() => {
     void primeAuthFingerprint();
+    if (typeof AuthAPI.mode === 'function') {
+      void AuthAPI.mode()
+        .then((res) => {
+          if (res.app_mode === 'local_teacher' || res.local_login_enabled) {
+            setIsLocalMode(true);
+          }
+        })
+        .catch(() => {});
+    }
   }, []);
 
   // Check if already authenticated
@@ -220,5 +233,6 @@ export function useAutoLogin(options: UseAutoLoginOptions = {}): UseAutoLoginRes
     login,
     devLogin,
     canUseDevLogin,
+    isLocalMode,
   };
 }

@@ -28,7 +28,11 @@ async def send_to_teacher(user: User, message: str) -> dict:
 async def _send_telegram(chat_id: int, message: str) -> bool:
     """Отправить сообщение в Telegram"""
     try:
-        from app.bots.telegram_bot import bot
+        from app.bots.telegram_bot import get_bot
+
+        bot = get_bot()
+        if bot is None:
+            return False
 
         await bot.send_message(chat_id=chat_id, text=message)
         logger.info(f"Telegram notification sent to {chat_id}")

@@ -7,6 +7,7 @@ import { AceternitySidebarLayout } from '@/components/dashboard/AceternitySideba
 import { ImpersonationBanner } from '@/components/dashboard/ImpersonationBanner';
 import { FeedbackFab } from '@/components/feedback/FeedbackFab';
 import { Skeleton } from '@/components/ui/skeleton';
+import { isLocalTeacherMode } from '@/lib/appMode';
 import { DashboardProfileProvider, useDashboardProfile } from './DashboardProfileProvider';
 
 export default function DashboardLayout({
@@ -14,6 +15,19 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+  const localTeacherMode = isLocalTeacherMode();
+
+  useEffect(() => {
+    if (localTeacherMode) {
+      router.replace('/admin');
+    }
+  }, [localTeacherMode, router]);
+
+  if (localTeacherMode) {
+    return null;
+  }
+
   return (
     <DashboardProfileProvider>
       <DashboardLayoutShell>{children}</DashboardLayoutShell>

@@ -7,6 +7,7 @@ import { VkCard } from './VkCard';
 import type { ContactFieldKey } from './ContactsCard';
 import type { ContactVisibility, LinkVkResponse, RelinkTelegramResponse } from '@/lib/api';
 import type { AdminProfile } from '@/lib/api/admin';
+import { isLocalTeacherMode } from '@/lib/appMode';
 
 interface ProfileSettingsTabProps {
   profile: AdminProfile | null;
@@ -47,6 +48,8 @@ export function ProfileSettingsTab({
   onLinkVk,
   onVkDialogChange,
 }: ProfileSettingsTabProps) {
+  const localTeacherMode = isLocalTeacherMode();
+
   return (
     <div className="space-y-6">
       <ContactsCard
@@ -60,24 +63,28 @@ export function ProfileSettingsTab({
 
       <VisibilityInfoCard />
 
-      <TelegramCard
-        profile={profile}
-        relinkData={relinkData}
-        relinkDialogOpen={relinkDialogOpen}
-        relinkLoading={relinkLoading}
-        onRelink={onRelink}
-        onDialogChange={onRelinkDialogChange}
-      />
+      {!localTeacherMode && (
+        <>
+          <TelegramCard
+            profile={profile}
+            relinkData={relinkData}
+            relinkDialogOpen={relinkDialogOpen}
+            relinkLoading={relinkLoading}
+            onRelink={onRelink}
+            onDialogChange={onRelinkDialogChange}
+          />
 
-      <VkCard
-        profile={profile}
-        vkData={vkData}
-        vkDialogOpen={vkDialogOpen}
-        vkLoading={vkLoading}
-        onLink={onLinkVk}
-        onRefreshCode={onLinkVk}
-        onDialogChange={onVkDialogChange}
-      />
+          <VkCard
+            profile={profile}
+            vkData={vkData}
+            vkDialogOpen={vkDialogOpen}
+            vkLoading={vkLoading}
+            onLink={onLinkVk}
+            onRefreshCode={onLinkVk}
+            onDialogChange={onVkDialogChange}
+          />
+        </>
+      )}
     </div>
   );
 }

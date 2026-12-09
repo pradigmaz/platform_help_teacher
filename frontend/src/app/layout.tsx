@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
+import { getAppMode } from "@/lib/appMode";
 import "./globals.css";
 
 function getFingerprintMode(): 'off' | 'auth_only' {
@@ -33,7 +34,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru" suppressHydrationWarning data-fingerprint-mode={getFingerprintMode()}>
+    <html
+      lang="ru"
+      suppressHydrationWarning
+      data-fingerprint-mode={getFingerprintMode()}
+      data-app-mode={getAppMode()}
+    >
       <body className="min-h-screen bg-background font-sans antialiased">
         <ThemeProvider
           attribute="class"

@@ -10,6 +10,7 @@ import { SettingsPageHeader } from './components/SettingsPageHeader';
 import { StudentSessionResetCard } from './components/StudentSessionResetCard';
 import { useAdminProfileSettings } from './hooks/useAdminProfileSettings';
 import { useStudentSessionReset } from './hooks/useStudentSessionReset';
+import { isLocalTeacherMode } from '@/lib/appMode';
 
 export default function AdminSettingsPage() {
   const profileSettings = useAdminProfileSettings();
@@ -66,10 +67,12 @@ export default function AdminSettingsPage() {
 
         <TabsContent value="backup">
           <BackupTab />
-          <StudentSessionResetCard
-            revokeLoading={sessionReset.revokeLoading}
-            onRevoke={sessionReset.handleRevokeAllStudentSessions}
-          />
+          {!isLocalTeacherMode() && (
+            <StudentSessionResetCard
+              revokeLoading={sessionReset.revokeLoading}
+              onRevoke={sessionReset.handleRevokeAllStudentSessions}
+            />
+          )}
         </TabsContent>
       </Tabs>
     </div>

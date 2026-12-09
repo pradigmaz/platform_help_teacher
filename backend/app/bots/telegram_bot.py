@@ -11,8 +11,21 @@ from app.services import telegram_service
 
 logger = logging.getLogger(__name__)
 
-# Инициализация бота
-bot = Bot(token=settings.TELEGRAM_BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+# Ленивая инициализация бота
+_bot_instance: Bot | None = None
+
+
+def get_bot() -> Bot | None:
+    """Return cached Bot instance, or None in local_teacher mode / when token is empty."""
+    global _bot_instance
+    if settings.is_local_teacher_mode or not settings.TELEGRAM_BOT_TOKEN:
+        return None
+    if _bot_instance is None:
+        _bot_instance = Bot(
+            token=settings.TELEGRAM_BOT_TOKEN,
+            default=DefaultBotProperties(parse_mode=ParseMode.HTML),
+        )
+    return _bot_instance
 
 # Диспетчер и роутер
 dp = Dispatcher()

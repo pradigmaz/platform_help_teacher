@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { AdminAPI, type AdminProfile } from '@/lib/api/admin';
+import { isLocalTeacherMode } from '@/lib/appMode';
 import api from '@/lib/api';
 
 export type AdminSessionUser = AdminProfile & {
@@ -69,7 +70,10 @@ export function AdminSessionProvider({ children }: { children: React.ReactNode }
     let cancelled = false;
 
     const bootstrap = async () => {
-      const [nextUser, nextFeedbackCount] = await Promise.all([loadAdminSession(), loadFeedbackCount()]);
+      const [nextUser, nextFeedbackCount] = await Promise.all([
+        loadAdminSession(),
+        isLocalTeacherMode() ? Promise.resolve(0) : loadFeedbackCount(),
+      ]);
       if (cancelled) {
         return;
       }
@@ -87,6 +91,10 @@ export function AdminSessionProvider({ children }: { children: React.ReactNode }
   }, []);
 
   React.useEffect(() => {
+    if (isLocalTeacherMode()) {
+      return;
+    }
+
     const intervalId = window.setInterval(() => {
       void refetchFeedbackCount();
     }, 60_000);

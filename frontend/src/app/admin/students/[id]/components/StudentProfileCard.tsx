@@ -23,6 +23,7 @@ import { TransferStudentDialog } from '@/components/admin/TransferStudentDialog'
 import { StudentProfile } from './types';
 import { toast } from 'sonner';
 import { AdminAPI } from '@/lib/api';
+import { isLocalTeacherMode } from '@/lib/appMode';
 import { primeAuthFingerprint } from '@/lib/fingerprint/adapter';
 
 interface Props {
@@ -38,6 +39,7 @@ export function StudentProfileCard({ student, onResetTelegram, resettingTelegram
   const { stats } = student;
   const router = useRouter();
   const [impersonating, setImpersonating] = useState(false);
+  const localTeacherMode = isLocalTeacherMode();
 
   const prewarmImpersonationFingerprint = () => {
     if (!student.is_active) {
@@ -106,6 +108,7 @@ export function StudentProfileCard({ student, onResetTelegram, resettingTelegram
             
             <div className="mt-4 pt-4 border-t">
               <div className="flex gap-2">
+                {!localTeacherMode && (
                 <Button
                   variant="outline"
                   size="sm"
@@ -119,6 +122,7 @@ export function StudentProfileCard({ student, onResetTelegram, resettingTelegram
                   <UserCheck className="w-4 h-4 mr-2" />
                   {impersonating ? 'Вход...' : 'Войти как'}
                 </Button>
+                )}
                 <TransferStudentDialog
                   studentId={student.id}
                   studentName={student.full_name}
@@ -126,10 +130,10 @@ export function StudentProfileCard({ student, onResetTelegram, resettingTelegram
                   currentGroupName={student.group_name || undefined}
                   onSuccess={onTransferSuccess}
                 />
-                {student.telegram_id && (
+                {!localTeacherMode && student.telegram_id && (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button variant="outline" size="sm" className="text-orange-600 border-orange-300 hover:bg-orange-50 dark:text-orange-400 dark:border-orange-700 dark:hover:bg-orange-900/20">
+                                      <Button variant="outline" size="sm" className="text-orange-600 border-orange-300 hover:bg-orange-50 dark:text-orange-400 dark:border-orange-700 dark:hover:bg-orange-900/20">
                         <Unlink className="w-4 h-4 mr-2" />
                         Отвязать Telegram
                       </Button>
@@ -155,10 +159,10 @@ export function StudentProfileCard({ student, onResetTelegram, resettingTelegram
                     </AlertDialogContent>
                   </AlertDialog>
                 )}
-                {student.vk_id && onResetVk && (
+                {!localTeacherMode && student.vk_id && onResetVk && (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button variant="outline" size="sm" className="text-blue-600 border-blue-300 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-700 dark:hover:bg-blue-900/20">
+                                      <Button variant="outline" size="sm" className="text-blue-600 border-blue-300 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-700 dark:hover:bg-blue-900/20">
                         <Unlink className="w-4 h-4 mr-2" />
                         Отвязать VK
                       </Button>

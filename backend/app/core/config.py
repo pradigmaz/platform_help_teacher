@@ -1,7 +1,7 @@
 import os
-from typing import Union
+from typing import Literal, Union
 
-from pydantic import Field, computed_field, field_validator
+from pydantic import Field, computed_field, field_validator, model_validator
 from pydantic_core import MultiHostUrl
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     )
 
     ENVIRONMENT: str = "development"
+    APP_MODE: Literal["full", "local_teacher"] = "full"
+    COOKIE_SECURE: bool | None = None
     LOG_LEVEL: str = "INFO"
     FRONTEND_FINGERPRINT_MODE: str = "off"
     API_V1_STR: str = "/api/v1"
@@ -117,8 +119,8 @@ class Settings(BaseSettings):
     FIRST_SUPERUSER_USERNAME: str = "admin"
 
     # TELEGRAM
-    TELEGRAM_BOT_TOKEN: str = Field(..., repr=False)
-    TELEGRAM_WEBHOOK_SECRET: str = Field(..., repr=False)
+    TELEGRAM_BOT_TOKEN: str = Field(default="", repr=False)
+    TELEGRAM_WEBHOOK_SECRET: str = Field(default="", repr=False)
     TELEGRAM_WEBHOOK_URL: str | None = None
 
     # VK (Long Poll - не требует внешнего URL)
@@ -132,8 +134,8 @@ class Settings(BaseSettings):
 
     # MinIO (S3)
     MINIO_ENDPOINT: str = "minio:9000"
-    MINIO_ROOT_USER: str
-    MINIO_ROOT_PASSWORD: str = Field(..., repr=False)
+    MINIO_ROOT_USER: str = ""
+    MINIO_ROOT_PASSWORD: str = Field(default="", repr=False)
     MINIO_BUCKET_NAME: str = "edu-uploads"
     PRESIGNED_URL_EXPIRY: int = PRESIGNED_URL_EXPIRY_SECONDS
 
@@ -158,6 +160,35 @@ class Settings(BaseSettings):
         if v and len(v) < 32:
             raise ValueError("BACKUP_ENCRYPTION_KEY must be at least 32 characters")
         return v
+
+    @property
+    def is_local_teacher_mode(self) -> bool:
+        return self.APP_MODE == "local_teacher"
+
+    @property
+    def effective_cookie_secure(self) -> bool:
+        if self.is_local_teacher_mode and self.COOKIE_SECURE is None:
+            return False
+        if self.COOKIE_SECURE is not None:
+            return self.COOKIE_SECURE
+        return self.ENVIRONMENT == "production"
+
+    @model_validator(mode="after")
+    def validate_full_mode_credentials(self) -> "Settings":
+        if self.APP_MODE == "full":
+            missing = [
+                name
+                for name in (
+                    "TELEGRAM_BOT_TOKEN",
+                    "TELEGRAM_WEBHOOK_SECRET",
+                    "MINIO_ROOT_USER",
+                    "MINIO_ROOT_PASSWORD",
+                )
+                if not getattr(self, name)
+            ]
+            if missing:
+                raise ValueError(f"Missing required credentials for APP_MODE=full: {', '.join(missing)}")
+        return self
 
 
 settings = Settings()  # type: ignore[call-arg]

@@ -1,5 +1,11 @@
-import { redirect } from 'next/navigation'
+import { redirect } from 'next/navigation';
+import { isLocalTeacherMode } from '@/lib/appMode';
+
+export const dynamic = 'force-dynamic';
 
 export default function Home() {
-  redirect('/auth/login')
+  if (isLocalTeacherMode()) {
+    redirect('/admin');
+  }
+  redirect('/auth/login');
 }

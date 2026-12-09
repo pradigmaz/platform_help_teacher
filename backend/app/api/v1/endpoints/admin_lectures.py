@@ -211,6 +211,9 @@ async def upload_lecture_image(
     Загрузить изображение для лекции.
     Requirements: 2.5
     """
+    if settings.is_local_teacher_mode and not settings.MINIO_ROOT_USER:
+        raise HTTPException(status_code=503, detail="Хранилище изображений недоступно в локальном режиме")
+
     # Проверяем существование лекции
     lecture = await crud_lecture.get(db, lecture_id)
     if not lecture:

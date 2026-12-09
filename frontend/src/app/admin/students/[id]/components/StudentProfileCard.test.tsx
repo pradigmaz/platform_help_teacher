@@ -143,4 +143,26 @@ describe('StudentProfileCard fingerprint prewarm', () => {
 
     expect(mocks.primeAuthFingerprint).toHaveBeenCalledTimes(2);
   });
+
+  it('hides impersonation and Telegram/VK unlink controls in local_teacher mode', () => {
+    document.documentElement.dataset.appMode = 'local_teacher';
+    try {
+      render(
+        <StudentProfileCard
+          student={{ ...activeStudent, telegram_id: 123, vk_id: 456 }}
+          onResetTelegram={vi.fn()}
+          resettingTelegram={false}
+          onResetVk={vi.fn()}
+          resettingVk={false}
+          onTransferSuccess={vi.fn()}
+        />,
+      );
+
+      expect(screen.queryByRole('button', { name: /войти как/i })).toBeNull();
+      expect(screen.queryByRole('button', { name: /отвязать telegram/i })).toBeNull();
+      expect(screen.queryByRole('button', { name: /отвязать vk/i })).toBeNull();
+    } finally {
+      delete document.documentElement.dataset.appMode;
+    }
+  });
 });

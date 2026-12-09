@@ -40,7 +40,7 @@ async def _complete_login(
 ) -> dict[str, Any]:
     access_token = security.create_access_token(user.id, role=user.role.value)
 
-    is_production = settings.ENVIRONMENT == "production"
+    is_production = settings.effective_cookie_secure
 
     # Для студентов: session cookie по умолчанию (умирает при закрытии браузера)
     # Для admin/teacher: всегда persistent cookie
@@ -125,6 +125,14 @@ async def get_auth_status(request: Request, db: AsyncSession = Depends(get_db)) 
     }
 
 
+@router.get("/mode")
+async def get_auth_mode() -> dict[str, Any]:
+    return {
+        "app_mode": settings.APP_MODE,
+        "local_login_enabled": settings.ENVIRONMENT == "development" or settings.is_local_teacher_mode,
+    }
+
+
 @router.post("/otp")
 @limiter.limit("5/minute")
 @audit_action(ActionType.AUTH_LOGIN, EntityType.AUTH)
@@ -142,6 +150,9 @@ async def login_with_otp(
     Обмен OTP кода на HttpOnly Cookie.
     Поддерживает Telegram и VK.
     """
+    if settings.is_local_teacher_mode:
+        raise HTTPException(status_code=404, detail="Not found")
+
     await csrf_protect.validate_csrf(request)
 
     # Логируем для отладки (маскируем код)
@@ -209,15 +220,30 @@ async def login_with_dev_account(
     Development-only shortcut login.
     WARNING: Must remain unavailable outside local development.
     """
-    if settings.ENVIRONMENT != "development":
+    if settings.ENVIRONMENT != "development" and not settings.is_local_teacher_mode:
         raise HTTPException(status_code=404, detail="Not found")
 
     await csrf_protect.validate_csrf(request)
 
     set_audit_extra(request, "auth_method", "dev_login")
 
-    result = await db.execute(select(User).where(User.username == DEV_LOGIN_USERNAME))
-    user = result.scalar_one_or_none()
+    user = None
+    if settings.is_local_teacher_mode:
+        admin_result = await db.execute(
+            select(User)
+            .where(
+                User.role == UserRole.ADMIN,
+                User.is_active.is_(True),
+                User.username != DEV_LOGIN_USERNAME,
+            )
+            .order_by(User.id.asc())
+            .limit(1)
+        )
+        user = admin_result.scalar_one_or_none()
+
+    if user is None:
+        result = await db.execute(select(User).where(User.username == DEV_LOGIN_USERNAME))
+        user = result.scalar_one_or_none()
 
     if user is None:
         user = User(
@@ -264,7 +290,7 @@ async def logout(request: Request, response: Response):
     if session_id:
         await session_service.revoke_session(session_id)
 
-    is_production = settings.ENVIRONMENT == "production"
+    is_production = settings.effective_cookie_secure
 
     # Удаляем cookies с теми же параметрами, что и при создании
     response.delete_cookie(key="access_token", httponly=True, samesite="lax", secure=is_production, path="/")

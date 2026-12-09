@@ -5,12 +5,34 @@ import { Loader2 } from 'lucide-react'
 import { useAutoLogin } from '@/hooks/useAutoLogin'
 
 function LoginForm() {
-  const { otp, setOtp, rememberDevice, setRememberDevice, loading, checkingAuth, login, devLogin, canUseDevLogin } = useAutoLogin()
+  const { otp, setOtp, rememberDevice, setRememberDevice, loading, checkingAuth, login, devLogin, canUseDevLogin, isLocalMode } = useAutoLogin()
 
   if (checkingAuth) {
     return (
       <div className="flex items-center justify-center">
         <Loader2 className="animate-spin text-white" size={32} />
+      </div>
+    )
+  }
+
+  if (isLocalMode) {
+    return (
+      <div className="w-full max-w-md p-8 space-y-6 bg-black/50 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl">
+        <div className="text-center space-y-2">
+          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-600">
+            Локальный вход преподавателя
+          </h1>
+          <p className="text-gray-400">Автономный локальный режим</p>
+        </div>
+
+        <button
+          onClick={() => devLogin()}
+          disabled={loading}
+          className="w-full py-3 px-4 bg-white text-black font-bold rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+        >
+          {loading && <Loader2 className="animate-spin" size={20} />}
+          {loading ? 'Вход...' : 'Войти как преподаватель'}
+        </button>
       </div>
     )
   }

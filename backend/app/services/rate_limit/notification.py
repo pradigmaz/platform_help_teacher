@@ -9,7 +9,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.bots.telegram_bot import bot
+from app.bots.telegram_bot import get_bot
 from app.models.user import User, UserRole
 
 from .constants import MESSAGES, WarningLevel
@@ -67,6 +67,10 @@ async def notify_admins_about_violation(
             message += f"🔒 Бан до: {warning.ban_until.strftime('%H:%M:%S')}\n"
 
         message += "\n💡 Разбан: /admin/rate-limits"
+
+        bot = get_bot()
+        if bot is None:
+            return False
 
         # Отправляем всем админам
         sent = False

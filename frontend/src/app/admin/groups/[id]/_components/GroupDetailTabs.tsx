@@ -5,6 +5,7 @@ import { BarChart3, Key, Users, Users2 } from 'lucide-react';
 import { Command, CommandInput } from '@/components/ui/command';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { GroupDetailResponse } from '@/lib/api';
+import { isLocalTeacherMode } from '@/lib/appMode';
 import { CodesTab } from './CodesTab';
 import { StatsTab } from './StatsTab';
 import { StudentsTab } from './StudentsTab';
@@ -45,12 +46,16 @@ export function GroupDetailTabs({
   onRegenerateCode,
   onRegenerateGroupCode,
 }: GroupDetailTabsProps) {
-  const showStudentSearch = activeTab === 'students' || activeTab === 'codes';
+  const localTeacherMode = isLocalTeacherMode();
+  const showStudentSearch = activeTab === 'students' || (!localTeacherMode && activeTab === 'codes');
+  const gridColsClass = localTeacherMode
+    ? (group.has_subgroups ? 'grid-cols-3' : 'grid-cols-2')
+    : (group.has_subgroups ? 'grid-cols-4' : 'grid-cols-3');
 
   return (
     <>
       <Tabs value={activeTab} onValueChange={(value) => onTabChange(value as GroupDetailTab)} className="mb-6">
-        <TabsList className={`grid w-fit ${group.has_subgroups ? 'grid-cols-4' : 'grid-cols-3'}`}>
+        <TabsList className={`grid w-fit ${gridColsClass}`}>
           <TabsTrigger value="students" className="flex items-center gap-2">
             <Users className="w-4 h-4" /> Студенты
           </TabsTrigger>
@@ -59,9 +64,11 @@ export function GroupDetailTabs({
               <Users2 className="w-4 h-4" /> Подгруппы
             </TabsTrigger>
           )}
-          <TabsTrigger value="codes" className="flex items-center gap-2">
-            <Key className="w-4 h-4" /> Инвайт-коды
-          </TabsTrigger>
+          {!localTeacherMode && (
+            <TabsTrigger value="codes" className="flex items-center gap-2">
+              <Key className="w-4 h-4" /> Инвайт-коды
+            </TabsTrigger>
+          )}
           <TabsTrigger value="stats" className="flex items-center gap-2">
             <BarChart3 className="w-4 h-4" /> Статистика
           </TabsTrigger>

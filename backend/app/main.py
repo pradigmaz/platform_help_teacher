@@ -46,10 +46,11 @@ async def lifespan(app: FastAPI):
     check_deployment_settings()
     logger.info("🚀 Application starting...")
 
-    await register_telegram_webhook()
+    if not settings.is_local_teacher_mode:
+        await register_telegram_webhook()
 
-    # --- VK BOT LONG POLL ---
-    await vk_bot.start_longpoll()
+        # --- VK BOT LONG POLL ---
+        await vk_bot.start_longpoll()
 
     # --- AUTO-ADMIN SEEDING ---
     if settings.FIRST_SUPERUSER_ID:

@@ -133,6 +133,11 @@ async def send_announcement(
     current_user: User = Depends(deps.get_current_teacher),
 ):
     """Поставить объявление в очередь на отправку студентам через ботов."""
+    from app.core.config import settings
+
+    if settings.is_local_teacher_mode:
+        raise HTTPException(status_code=503, detail="Рассылка недоступна в локальном режиме")
+
     announcement = await crud_announcement.get(db, announcement_id)
     if not announcement:
         raise HTTPException(status_code=404, detail="Объявление не найдено")

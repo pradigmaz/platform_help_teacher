@@ -66,7 +66,7 @@ async def exit_impersonation(
         response.delete_cookie(key=ADMIN_SESSION_COOKIE, path="/")
         raise HTTPException(status_code=401, detail=em.INVALID_ADMIN_TOKEN)
 
-    is_production = settings.ENVIRONMENT == "production"
+    is_production = settings.effective_cookie_secure
 
     if current_session_id and current_session_id != original_session_id:
         await session_service.revoke_session(current_session_id)
@@ -154,7 +154,7 @@ async def impersonate_user(
     if target_user.role == UserRole.ADMIN and target_user.id != admin.id:
         raise HTTPException(status_code=403, detail=em.ACCESS_FORBIDDEN)
 
-    is_production = settings.ENVIRONMENT == "production"
+    is_production = settings.effective_cookie_secure
 
     # Save admin's original token for return (HttpOnly for security)
     original_token = get_token_from_cookie(request)

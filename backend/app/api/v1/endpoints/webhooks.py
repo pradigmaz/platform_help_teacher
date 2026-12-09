@@ -4,7 +4,7 @@ from aiogram import types
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 
 from app.api import deps
-from app.bots.telegram_bot import bot, dp
+from app.bots.telegram_bot import dp, get_bot
 from app.core import error_messages as em
 from app.core.config import settings
 from app.core.limiter import limiter
@@ -33,6 +33,10 @@ async def telegram_webhook(request: Request, x_telegram_bot_api_secret_token: st
 
         update = types.Update(**update_data)
 
+        bot = get_bot()
+        if bot is None:
+            raise HTTPException(status_code=503, detail="Telegram bot is disabled")
+
         await dp.feed_webhook_update(bot, update)
         logger.info(f"Update {update.update_id} processed successfully")
 
@@ -53,6 +57,9 @@ async def get_webhook_status():
     Проверка статуса вебхука через Telegram API.
     """
     try:
+        bot = get_bot()
+        if bot is None:
+            return {"status": "disabled"}
         webhook_info = await bot.get_webhook_info()
         return {
             "status": "ok",

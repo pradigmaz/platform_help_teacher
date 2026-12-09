@@ -165,4 +165,18 @@ describe('useAutoLogin', () => {
     });
     expect(mocks.router.push).toHaveBeenCalledWith('/admin');
   });
+
+  it('enables local mode and dev login in production when dataset.appMode is local_teacher', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    document.documentElement.dataset.appMode = 'local_teacher';
+
+    try {
+      const { result } = renderHook(() => useAutoLogin());
+      await waitFor(() => expect(result.current.checkingAuth).toBe(false));
+      expect(result.current.isLocalMode).toBe(true);
+      expect(result.current.canUseDevLogin).toBe(true);
+    } finally {
+      delete document.documentElement.dataset.appMode;
+    }
+  });
 });

@@ -17,6 +17,7 @@ import {
   Settings,
   Shield,
 } from "lucide-react";
+import { isLocalTeacherMode } from "@/lib/appMode";
 
 export interface SidebarSubItem {
   title: string;
@@ -63,8 +64,12 @@ export function getAdminSidebarItems({ hasExams }: AdminSidebarItemsOptions): Si
     { title: "Расписание", href: "/admin/schedule", icon: Calendar },
     { title: "Журнал", href: "/admin/journal", icon: ClipboardList },
     { title: "Аудит", href: "/admin/audit", icon: Shield },
-    { title: "Объявления", href: "/admin/announcements", icon: Megaphone },
-    { title: "Обращения", href: "/admin/feedback", icon: MessageSquare, badge: "feedback" },
+    ...(isLocalTeacherMode()
+      ? []
+      : [
+          { title: "Объявления", href: "/admin/announcements", icon: Megaphone },
+          { title: "Обращения", href: "/admin/feedback", icon: MessageSquare, badge: "feedback" as const },
+        ]),
     { title: "Настройки", href: "/admin/settings", icon: Settings },
   ];
 }

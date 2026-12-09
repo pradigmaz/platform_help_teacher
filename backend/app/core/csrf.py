@@ -9,7 +9,7 @@ from app.core.config import settings
 # Конфиг CSRF
 CSRF_COOKIE_KEY = "fastapi-csrf-token"
 CSRF_COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "lax"
-CSRF_COOKIE_SECURE = settings.ENVIRONMENT == "production"
+CSRF_COOKIE_SECURE = settings.effective_cookie_secure
 CSRF_COOKIE_HTTPONLY = False  # JS должен читать cookie
 CSRF_COOKIE_PATH = "/"
 CSRF_COOKIE_DOMAIN: str | None = settings.COOKIE_DOMAIN
