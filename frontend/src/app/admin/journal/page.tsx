@@ -21,7 +21,6 @@ import {
 } from '@/components/ui/select';
 import {
   JournalFilters,
-  JournalWeekNav,
   JournalStats,
   JournalTable,
   JournalLegend,
@@ -166,19 +165,11 @@ function JournalPageContent() {
         {/* Attestation Period Selector */}
         <Tabs value={attestationPeriod} onValueChange={(v) => setAttestationPeriod(v as AttestationPeriod)}>
           <TabsList className="h-9">
-            <TabsTrigger value="all" className="text-xs px-3">Неделя</TabsTrigger>
+            <TabsTrigger value="all" className="text-xs px-3">Всё</TabsTrigger>
             <TabsTrigger value="first" className="text-xs px-3">1-я аттест.</TabsTrigger>
             <TabsTrigger value="second" className="text-xs px-3">2-я аттест.</TabsTrigger>
           </TabsList>
         </Tabs>
-        
-        {/* Week navigation only when viewing by week */}
-        {attestationPeriod === 'all' && (
-          <JournalWeekNav
-            currentWeek={currentWeek}
-            onWeekChange={setCurrentWeek}
-          />
-        )}
       </div>
 
       {/* Stats */}

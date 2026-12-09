@@ -69,7 +69,8 @@ def make_settings(
 
 
 # ============================================================
-# Preservation A — Explicit periods returned unchanged
+# Preservation A — Explicit periods returned unchanged for FIRST.
+# SECOND scores are cumulative from semester_start_date when it is available.
 # ============================================================
 
 
@@ -85,24 +86,29 @@ class TestPreservationA_ExplicitPeriods:
         assert end == explicit_end
 
     def test_explicit_period_second(self):
+        semester_start = date(2026, 1, 12)
         explicit_start = date(2026, 3, 9)
         explicit_end = date(2026, 4, 20)
-        s = make_settings(AttestationType.SECOND, period_start=explicit_start, period_end=explicit_end)
+        s = make_settings(
+            AttestationType.SECOND,
+            period_start=explicit_start,
+            period_end=explicit_end,
+            semester_start=semester_start,
+        )
         start, end = s.get_effective_period()
-        assert start == explicit_start
+        assert start == semester_start
         assert end == explicit_end
 
     @given(
         start_offset=st.integers(min_value=0, max_value=100),
         duration=st.integers(min_value=1, max_value=90),
-        att_type=st.sampled_from([AttestationType.FIRST, AttestationType.SECOND]),
     )
     @hyp_settings(max_examples=50)
-    def test_explicit_periods_always_returned_unchanged(self, start_offset, duration, att_type):
+    def test_explicit_periods_always_returned_unchanged_for_first(self, start_offset, duration):
         base = date(2026, 1, 1)
         explicit_start = base + timedelta(days=start_offset)
         explicit_end = explicit_start + timedelta(days=duration)
-        s = make_settings(att_type, period_start=explicit_start, period_end=explicit_end)
+        s = make_settings(AttestationType.FIRST, period_start=explicit_start, period_end=explicit_end)
         start, end = s.get_effective_period()
         assert start == explicit_start, f"Expected {explicit_start}, got {start}"
         assert end == explicit_end, f"Expected {explicit_end}, got {end}"

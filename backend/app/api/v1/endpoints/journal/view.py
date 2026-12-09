@@ -26,26 +26,22 @@ from app.schemas.journal import (
 from app.services.attestation_service import AttestationService
 from app.services.grade_cell_summary import summarize_lesson_grade_cell
 
+from .periods import resolve_journal_period, resolve_journal_semester_end
+
 router = APIRouter()
 
 
 def _semester_range(academic_year: int, semester: int, semester_start_date: date | None) -> tuple[date, date]:
+    default_start = date(academic_year, 9, 1) if semester == 1 else date(academic_year + 1, 1, 1)
+    default_end = date(academic_year, 12, 31) if semester == 1 else date(academic_year + 1, 5, 31)
     if semester_start_date is not None:
-        end = semester_start_date + timedelta(weeks=14)
-        return semester_start_date, end
-    if semester == 1:
-        return date(academic_year, 9, 1), date(academic_year, 12, 31)
-    return date(academic_year + 1, 1, 1), date(academic_year + 1, 5, 31)
+        return semester_start_date, default_end
+    return default_start, default_end
 
 
 def _week_bounds(value: date) -> tuple[date, date]:
     week_start = value - timedelta(days=value.weekday())
     return week_start, week_start + timedelta(days=5)
-
-
-def _attestation_range(period: AttestationType, semester_start: date) -> tuple[date, date]:
-    weeks = 8 if period == AttestationType.FIRST else 14
-    return semester_start, semester_start + timedelta(weeks=weeks)
 
 
 def _lesson_type_value(lesson: Lesson) -> str:
@@ -160,12 +156,8 @@ async def get_journal_view(
         )
 
     semester_start, semester_end = _semester_range(academic_year, semester, semester_start_date)
-    if attestation_period == "all":
-        range_start = max(resolved_week_start, semester_start)
-        range_end = min(resolved_week_end, semester_end)
-    else:
-        period_type = AttestationType(attestation_period)
-        range_start, range_end = _attestation_range(period_type, semester_start)
+    semester_end = await resolve_journal_semester_end(db, semester_end)
+    range_start, range_end = await resolve_journal_period(db, attestation_period, semester_start, semester_end)
 
     active_students_result = await db.execute(
         select(User)
@@ -261,8 +253,8 @@ async def get_journal_view(
         resolved=JournalResolvedFilters(
             group_id=resolved_group_id,
             subject_id=resolved_subject_id,
-            week_start=range_start if attestation_period != "all" else resolved_week_start,
-            week_end=range_end if attestation_period != "all" else resolved_week_end,
+            week_start=range_start,
+            week_end=range_end,
         ),
         groups=groups,
         subjects=subjects,

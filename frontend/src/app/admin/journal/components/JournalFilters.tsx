@@ -36,6 +36,8 @@ export function JournalFilters({
   onLessonTypeChange,
   onStudentSearchChange,
 }: JournalFiltersProps) {
+  const selectedSubjectName = subjects.find((subject) => subject.id === selectedSubjectId)?.name;
+
   return (
     <>
       <Select value={selectedGroupId} onValueChange={onGroupChange}>
@@ -50,7 +52,7 @@ export function JournalFilters({
       </Select>
 
       <Select value={selectedSubjectId} onValueChange={onSubjectChange}>
-        <SelectTrigger className="w-[200px]">
+        <SelectTrigger className="w-[260px] max-w-full" title={selectedSubjectName}>
           <SelectValue placeholder="Предмет" />
         </SelectTrigger>
         <SelectContent>

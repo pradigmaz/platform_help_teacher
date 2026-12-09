@@ -13,6 +13,7 @@ import { CalendarIcon, Download, FileSpreadsheet } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogFooter,
@@ -128,9 +129,9 @@ export function ExportDialog({
             <FileSpreadsheet className="h-5 w-5" />
             Экспорт журнала
           </DialogTitle>
-          {groupName && (
-            <p className="text-sm text-muted-foreground">Группа: {groupName}</p>
-          )}
+          <DialogDescription>
+            {groupName ? `Группа: ${groupName}` : 'Настройки выгрузки журнала'}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-4">

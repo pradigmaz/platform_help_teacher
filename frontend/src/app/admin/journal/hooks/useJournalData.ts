@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { JournalAPI } from '@/lib/api';
 import type { GroupResponse, JournalViewResponse, StudentInGroup } from '@/lib/api';
@@ -15,10 +15,6 @@ export type { AttestationPeriod, SemesterInfo };
 
 interface UseJournalDataProps {
   lessonIdParam: string | null;
-}
-
-function parseDateOnly(value: string): Date {
-  return new Date(`${value}T00:00:00`);
 }
 
 function mapGroups(groups: GroupResponse[]) {
@@ -72,7 +68,6 @@ export function useJournalData({ lessonIdParam }: UseJournalDataProps) {
   const {
     attestationPeriod,
     currentWeek,
-    getSemesterDates,
     getSemesterStart,
     isCurrentSemesterSelected,
     selectedGroupId,
@@ -102,11 +97,6 @@ export function useJournalData({ lessonIdParam }: UseJournalDataProps) {
     endDate: '',
     lessonsCount: 0,
   });
-  const selectedSemesterDates = useMemo(
-    () => getSemesterDates(selectedSemester),
-    [getSemesterDates, selectedSemester],
-  );
-
   const statsHook = useJournalStats({
     selectedGroupId: resolvedStatsFilters.groupId,
     selectedSubjectId: resolvedStatsFilters.subjectId,
@@ -191,23 +181,16 @@ export function useJournalData({ lessonIdParam }: UseJournalDataProps) {
       });
 
       const resolvedGroupId = response.resolved.group_id ?? '';
-      const resolvedWeekStart = response.resolved.week_start;
       const shouldSyncGroup = resolvedGroupId !== selectedGroupId;
       const shouldSyncSubject = resolvedSubjectId !== selectedSubjectId;
-      const shouldSyncWeek =
-        attestationPeriod === 'all' &&
-        format(weekStart, 'yyyy-MM-dd') !== resolvedWeekStart;
 
-      if (shouldSyncGroup || shouldSyncSubject || shouldSyncWeek) {
+      if (shouldSyncGroup || shouldSyncSubject) {
         skipNextLoadRef.current = true;
         if (shouldSyncGroup) {
           setSelectedGroupId(resolvedGroupId);
         }
         if (shouldSyncSubject) {
           setSelectedSubjectId(resolvedSubjectId);
-        }
-        if (shouldSyncWeek) {
-          setCurrentWeek(parseDateOnly(resolvedWeekStart));
         }
       }
     } catch (error) {
@@ -226,7 +209,6 @@ export function useJournalData({ lessonIdParam }: UseJournalDataProps) {
     selectedSemester,
     selectedSubjectId,
     semesterLoading,
-    setCurrentWeek,
     setSelectedGroupId,
     setSelectedSubjectId,
     setAttendance,
@@ -239,13 +221,6 @@ export function useJournalData({ lessonIdParam }: UseJournalDataProps) {
 
   useEffect(() => {
     if (semesterLoading) {
-      return;
-    }
-
-    if (
-      attestationPeriod === 'all' &&
-      (currentWeek < selectedSemesterDates.start || currentWeek > selectedSemesterDates.end)
-    ) {
       return;
     }
 
@@ -263,7 +238,6 @@ export function useJournalData({ lessonIdParam }: UseJournalDataProps) {
     selectedLessonType,
     selectedSemester,
     selectedSubjectId,
-    selectedSemesterDates,
     semesterLoading,
   ]);
 

@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Calendar, AlertCircle } from 'lucide-react';
 import type { AttestationFormState } from './types';
-import { formatPeriod } from './types';
+import { formatPeriod, formatPeriodToSemesterEnd } from './types';
 
 interface SemesterDateCardProps {
   form: AttestationFormState;
@@ -35,7 +35,7 @@ export function SemesterDateCard({ form, attestationType, onUpdate }: SemesterDa
               <p className="text-muted-foreground">Периоды аттестаций:</p>
               <p><span className="font-medium">1-я:</span> {formatPeriod(form.semester_start_date, 1, 7)}</p>
               <p className={attestationType === 'second' ? '' : 'text-muted-foreground'}>
-                <span className="font-medium">2-я:</span> {formatPeriod(form.semester_start_date, 8, 14)}
+                <span className="font-medium">2-я:</span> {formatPeriodToSemesterEnd(form.semester_start_date, 8)}
               </p>
             </div>
           )}

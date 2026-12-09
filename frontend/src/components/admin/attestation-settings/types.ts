@@ -50,3 +50,12 @@ export function formatPeriod(startDate: string, weekStart: number, weekEnd: numb
   const formatDate = (d: Date) => d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
   return `${formatDate(periodStart)} — ${formatDate(periodEnd)}`;
 }
+
+export function formatPeriodToSemesterEnd(startDate: string, weekStart: number): string {
+  const start = new Date(startDate);
+  const periodStart = new Date(start);
+  periodStart.setDate(start.getDate() + (weekStart - 1) * 7);
+
+  const formatDate = (d: Date) => d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+  return `${formatDate(periodStart)} — до конца семестра`;
+}

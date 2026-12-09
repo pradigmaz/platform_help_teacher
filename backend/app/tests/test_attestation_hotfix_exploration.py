@@ -130,7 +130,7 @@ class TestScenarioA_NullPeriods:
 
     def test_effective_period_second_attestation(self):
         """
-        SECOND: [semester_start + 8 weeks, semester_start + 14 weeks]
+        SECOND: [semester_start, semester_start + 14 weeks] накопительно.
         """
         s = make_settings(
             AttestationType.SECOND,
@@ -139,7 +139,7 @@ class TestScenarioA_NullPeriods:
             semester_start=date(2026, 1, 12),
         )
         period_start, period_end = s.get_effective_period()
-        expected_start = date(2026, 1, 12) + timedelta(weeks=8)
+        expected_start = date(2026, 1, 12)
         expected_end = date(2026, 1, 12) + timedelta(weeks=14)
         assert period_start == expected_start, f"Expected {expected_start}, got {period_start}"
         assert period_end <= expected_end, f"Expected <= {expected_end}, got {period_end}"
@@ -178,7 +178,7 @@ class TestScenarioA_NullPeriods:
         if att_type == AttestationType.FIRST:
             assert duration <= 8 * 7, f"FIRST period too long: {duration} days"
         else:
-            assert duration <= 6 * 7, f"SECOND period too long: {duration} days"
+            assert duration <= 14 * 7, f"SECOND period too long: {duration} days"
 
 
 # ============================================================

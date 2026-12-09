@@ -132,10 +132,14 @@ class AttestationSettings(Base, TimestampMixin):
         """
         Возвращает эффективный период аттестации.
         Если period_start/end заданы явно — возвращает их.
+        Для SECOND период расчёта накопительный: старт остаётся началом семестра,
+        а явная дата старта используется только как календарная граница периода.
         Иначе вычисляет по semester_start_date и attestation_type.
         Для SECOND без semester_start_date — бросает ValueError.
         """
         if self.period_start_date and self.period_end_date:
+            if self.attestation_type == AttestationType.SECOND and self.semester_start_date:
+                return self.semester_start_date, self.period_end_date
             return self.period_start_date, self.period_end_date
         if self.semester_start_date:
             return AttestationSettings.calculate_attestation_period(self.semester_start_date, self.attestation_type)
