@@ -28,16 +28,3 @@ async def get_lab_settings(
             is_configured=False,
         )
     return settings
-
-
-@router.patch("/lab-settings", response_model=schemas.LabSettingsResponse)
-async def update_lab_settings(
-    settings_in: schemas.LabSettingsUpdate,
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(deps.get_current_active_superuser),
-):
-    """Не изменять legacy-настройки после перехода на policy связок."""
-    raise HTTPException(
-        status_code=410,
-        detail="Глобальные настройки лабораторных доступны только как legacy fallback. Используйте настройки связки группа / предмет / семестр.",
-    )

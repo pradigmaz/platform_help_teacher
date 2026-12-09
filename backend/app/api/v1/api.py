@@ -3,7 +3,6 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     admin_activities,
     admin_announcements,
-    admin_attendance,
     admin_attestation,
     admin_audit,
     admin_audit_export,
@@ -25,8 +24,6 @@ from app.api.v1.endpoints import (
     admin_stats,
     admin_subject_offerings,
     admin_subjects,
-    admin_work_submissions,
-    admin_works,
     auth,
     feedback,
     feedback_attachments,
@@ -100,11 +97,8 @@ def create_api_router() -> APIRouter:
     router.include_router(admin_lab_queue.router, prefix="/admin/labs", tags=["admin_lab_queue"])
     router.include_router(admin_labs.router, prefix="/admin", tags=["admin_labs"])
     router.include_router(admin_attestation.router, prefix="/admin", tags=["admin_attestation"])
-    router.include_router(admin_attendance.router, prefix="/admin", tags=["admin_attendance"])
     router.include_router(admin_stats.router, prefix="/admin", tags=["admin_stats"])
     router.include_router(admin_activities.router, prefix="/admin", tags=["admin_activities"])
-    router.include_router(admin_works.router, prefix="/admin", tags=["admin_works"])
-    router.include_router(admin_work_submissions.router, prefix="/admin", tags=["admin_work_submissions"])
     router.include_router(admin_schedule.router, prefix="/admin", tags=["admin_schedule"])
     router.include_router(admin_schedule_sheet.router, prefix="/admin", tags=["admin_schedule"])
     router.include_router(admin_schedule_view.router, prefix="/admin", tags=["admin_schedule"])

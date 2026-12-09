@@ -90,7 +90,8 @@ frontend/.ai
 # Local repo tooling / backups
 .rmu/
 backups/
-backup/
+/backup/
 deploy/.env.vps_*
 output/
 univer_rabota
+scratch/

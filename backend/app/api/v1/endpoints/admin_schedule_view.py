@@ -29,17 +29,6 @@ from app.services.schedule_attendance_summary import (
 router = APIRouter()
 
 
-@router.get("/lectures/grouped")
-async def get_grouped_lectures(
-    start_date: date = Query(...),
-    end_date: date = Query(...),
-    db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(api_deps.get_current_active_superuser),
-):
-    """Получить лекции сгруппированные по (дата + пара + предмет)."""
-    return await crud_lesson.get_grouped_lectures(db, start_date, end_date)
-
-
 @router.get("/groups/{group_id}/students")
 async def get_group_students(
     group_id: UUID,
