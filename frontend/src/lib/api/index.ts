@@ -11,7 +11,6 @@ export { GroupsAPI } from './groups';
 export { LabsAPI } from './labs';
 export { LabQueueAPI } from './lab-queue';
 export { AttestationAPI } from './attestation';
-export { WorksAPI, WorkSubmissionsAPI } from './works';
 export { ActivitiesAPI } from './activities';
 export { StudentAPI } from './student';
 export { ExamBanksAPI } from './exam-banks';
@@ -28,8 +27,6 @@ export type {
 export { TransfersAPI } from './transfers';
 export { AuditAPI } from './audit';
 export type { AuditLog, AuditLogListResponse, AuditStats, AuditFilters } from './audit';
-export { RateLimitAPI } from './rate-limit';
-export type { RateLimitWarning, WarningListResponse } from './rate-limit';
 export { SecurityAPI } from './security';
 export type { SecurityStrikesResponse, SecurityStatsResponse, StrikeDetail, ClearStrikesResponse, UserInfoResponse } from './security';
 export { DevicesAPI } from './devices';

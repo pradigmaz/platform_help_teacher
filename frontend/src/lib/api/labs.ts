@@ -41,19 +41,6 @@ export const LabsAPI = {
     return data;
   },
 
-  uploadSolution: async (labId: string, file: File) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    
-    const { data } = await api.post<{ status: string; submission_id: string }>(
-      `/labs/${labId}/submit`, 
-      formData, 
-      {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      }
-    );
-    return data;
-  },
 
   // Admin endpoints
   getSettings: async () => {

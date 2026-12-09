@@ -13,8 +13,6 @@ export * from './lab-queue';
 // Attestation
 export * from './attestation';
 
-// Works
-export * from './works';
 
 // Activities
 export * from './activities';

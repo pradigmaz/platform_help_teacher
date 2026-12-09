@@ -97,17 +97,4 @@ export const PublicReportAPI = {
     return data;
   },
 
-  exportPdf: async (code: string) => {
-    const response = await publicApi.get(`/public/report/${code}/export/pdf`, {
-      responseType: 'blob',
-    });
-    return response.data;
-  },
-
-  exportExcel: async (code: string) => {
-    const response = await publicApi.get(`/public/report/${code}/export/excel`, {
-      responseType: 'blob',
-    });
-    return response.data;
-  },
 };

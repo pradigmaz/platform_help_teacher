@@ -28,12 +28,6 @@ export const AttestationAPI = {
     return data;
   },
 
-  initializeSettings: async () => {
-    const { data } = await api.post<{ first: AttestationSettings; second: AttestationSettings }>(
-      `/admin/attestation/settings/initialize`
-    );
-    return data;
-  },
 
   getGradeScale: async (type: AttestationType): Promise<GradeScale> => {
     const { data } = await api.get<BackendGradeScale>(
