@@ -23,16 +23,16 @@
 - [ ] Workspace root-owned & untracked junk cleanup: `sudo rm -rf frontend/.next` (root-owned stale types), `frontend/screenshots/`, `frontend/.next.backup.*`, `новые оценки.txt*`, `deploy/openapi_temp.json`, `output/`, `даты/`, `.playwright-mcp/`
 
 ### Phase 2: Legacy Stack & Duplication Consolidation
-- [x] Backend Tier-1 dead routes removed: unmounted `admin_works`/`admin_work_submissions` in `api.py`, removed `PATCH /lab-settings`, `GET /lectures/grouped`, `PATCH /grades/{grade_id}`, `GET /grades/max-allowed/{lesson_id}`, and 4 unused `admin_subjects.py` routes (kept `grades_bulk.py` & `DELETE /grades/{grade_id}` used by tests)
-- [ ] Remaining 3 CRLF-blocked Tier-1 routes (`groups/settings.py` `PATCH /lab-settings`, `admin_schedule_parser.py` `GET /conflicts`, `public_reports.py` `GET /check`) + `models/work*.py` DB cleanup decision
+- [x] Backend Tier-1 dead routes removed: unmounted `admin_works`/`admin_work_submissions` in `api.py`, removed `PATCH /lab-settings`, `GET /lectures/grouped`, `GET /admin/schedule/conflicts`, `PATCH /grades/{grade_id}`, `GET /grades/max-allowed/{lesson_id}`, and 4 unused `admin_subjects.py` routes (kept `grades_bulk.py` & `DELETE /grades/{grade_id}` used by tests)
+- [ ] Remaining 2 Tier-1 routes (`groups/settings.py` `PATCH /lab-settings`, `public_reports.py` `GET /check`) + `models/work*.py` DB cleanup decision
 - [ ] Consolidate `ScheduleParser` vs `SyncScheduleParser` (`schedule_parser.py`), retire thin shims (`telegram_service.py`, `bot_service.py`, `attestation_service.py`), switch `BeautifulSoup` `"html.parser"` -> `"lxml"` (`html_parser.py:96`)
 - [ ] Frontend API & type consolidation: run `npm run generate-types` (`schema.d.ts`), deduplicate `/users/me*` endpoints, move `lectures-api.ts` and raw `api.*` hook calls into `lib/api/`
-- [ ] Consolidate overlapping docs (`.kiro/`, `.specs/`, `.codex-planning/`, `md/`) into `docs/` / archive
+- [x] Consolidate overlapping docs (`.kiro/`, `.specs/`, `.codex-planning/`, `md/`, `.codex/`) into `docs/specs/` (`student-registration-invite-codes.md`, `multi-subject-limitations.md`, `student-cabinet-unification.md`) and archived legacy docs to `backups/legacy_docs_archive_2026-12-09.tar.gz`
 
 ### Phase 3: Domain Workstreams (Backlog)
-- [ ] Multi-subject `LabSettings` / `AttestationSettings` scoping (VGLTU substitutions)
+- [ ] Multi-subject `LabSettings` / `AttestationSettings` scoping (VGLTU substitutions, see `docs/specs/multi-subject-limitations.md`)
 - [ ] Close open review tails (`deadline-review`, `admin-playwright-risk-closure`)
-- [ ] `APP_MODE=full`: proper student registration & invite-code FSM (`md/что надо сделать/GROUP_INVITE_CODES.md`)
+- [ ] `APP_MODE=full`: proper student registration & invite-code FSM (`docs/specs/student-registration-invite-codes.md`)
 
 ## 3. Invariants, Taboos & Architecture Decisions
 

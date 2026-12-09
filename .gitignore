@@ -48,7 +48,7 @@ md/
 !AGENTS.md
 !README.md
 !frontend/README.md
-!docs/*.md
+!docs/**/*.md
 
 # Temp/scratch files
 *.html
