@@ -21,13 +21,16 @@ from app.db.session import get_db
 from app.models import Group, User
 from app.models.group_report import GroupReport, ReportType
 from app.schemas.report import (
+    PublicReportData,
     ReportCreate,
     ReportListResponse,
     ReportResponse,
     ReportUpdate,
     ReportViewsResponse,
+    StudentDetailData,
 )
 from app.services.reports import ReportService
+from app.services.reports.data_collector import ReportDataCollector
 
 logger = logging.getLogger(__name__)
 
@@ -275,3 +278,67 @@ async def get_report_views(
         stats=stats,
         recent_views=recent_views,
     )
+
+
+def _build_local_group_report(group: Group, current_user: User) -> GroupReport:
+    return GroupReport(
+        id=group.id,
+        group_id=group.id,
+        created_by=current_user.id,
+        code=f"local-{group.code}",
+        report_type=ReportType.FULL,
+        show_names=True,
+        show_grades=True,
+        show_attendance=True,
+        show_rating=True,
+        is_active=True,
+    )
+
+
+@router.get("/reports/group/{group_id}", response_model=PublicReportData)
+async def get_group_report_direct(
+    group_id: UUID,
+    attestation_type: str = "first",
+    subject_id: UUID | None = None,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(deps.get_current_teacher),
+):
+    """Получить отчёт по группе напрямую для преподавателя."""
+    result = await db.execute(select(Group).where(Group.id == group_id))
+    group = result.scalar_one_or_none()
+    if not group:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=em.GROUP_NOT_FOUND)
+
+    report = _build_local_group_report(group, current_user)
+    return await ReportDataCollector(db).get_group_report_data(
+        report,
+        attestation_type=attestation_type,
+        subject_id=subject_id,
+    )
+
+
+@router.get("/reports/group/{group_id}/student/{student_id}", response_model=StudentDetailData)
+async def get_group_student_report_direct(
+    group_id: UUID,
+    student_id: UUID,
+    attestation_type: str = "first",
+    subject_id: UUID | None = None,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(deps.get_current_teacher),
+):
+    """Получить детальный отчёт по студенту группы напрямую для преподавателя."""
+    result = await db.execute(select(Group).where(Group.id == group_id))
+    group = result.scalar_one_or_none()
+    if not group:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=em.GROUP_NOT_FOUND)
+
+    report = _build_local_group_report(group, current_user)
+    student_data = await ReportDataCollector(db).get_student_report_data(
+        report,
+        student_id,
+        attestation_type=attestation_type,
+        subject_id=subject_id,
+    )
+    if student_data is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Student not found in group")
+    return student_data

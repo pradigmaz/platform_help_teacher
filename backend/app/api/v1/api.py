@@ -119,7 +119,8 @@ def create_api_router() -> APIRouter:
     router.include_router(backup_router, prefix="/admin/backups", tags=["admin_backup"])
     router.include_router(admin_rate_limit.router, prefix="/admin/rate-limits", tags=["admin_rate_limit"])
     router.include_router(admin_security.router, prefix="/admin", tags=["admin_security"])
-    router.include_router(admin_impersonate.router, prefix="/admin", tags=["admin_impersonate"])
+    if not settings.is_local_teacher_mode:
+        router.include_router(admin_impersonate.router, prefix="/admin", tags=["admin_impersonate"])
     router.include_router(admin_lab_schedule.router, prefix="/admin/labs", tags=["admin_lab_schedule"])
     router.include_router(
         admin_announcements.router,
@@ -128,7 +129,8 @@ def create_api_router() -> APIRouter:
     )
 
     router.include_router(feedback_attachments.router, prefix="/feedback", tags=["feedback"])
-    router.include_router(feedback.router, prefix="/feedback", tags=["feedback"])
+    if not settings.is_local_teacher_mode:
+        router.include_router(feedback.router, prefix="/feedback", tags=["feedback"])
     router.include_router(labs.router, prefix="/labs", tags=["labs"])
     router.include_router(lectures.router, prefix="/lectures", tags=["lectures"])
 
