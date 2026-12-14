@@ -13,6 +13,8 @@ import { GroupsAPI, ReportsAPI, Report, GroupDetailResponse } from '@/lib/api';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { CreateReportDialog } from './components/CreateReportDialog';
 import { ReportLinkCopy } from './components/ReportLinkCopy';
+import { isLocalTeacherMode } from '@/lib/appMode';
+import { LocalGroupReportView } from './LocalGroupReportView';
 
 function sortReportsByCreatedAt(reports: Report[]): Report[] {
   return reports.slice().sort((left, right) => right.created_at.localeCompare(left.created_at));
@@ -20,8 +22,21 @@ function sortReportsByCreatedAt(reports: Report[]): Report[] {
 
 export default function GroupReportsPage() {
   const params = useParams();
-  const router = useRouter();
   const groupId = params.id as string;
+
+
+
+  if (isLocalTeacherMode()) {
+    return <LocalGroupReportView groupId={groupId} />;
+  }
+
+  return <PublicReportsManagement groupId={groupId} />;
+}
+
+function PublicReportsManagement({ groupId }: { groupId: string }) {
+
+  const router = useRouter();
+
 
   const [group, setGroup] = useState<GroupDetailResponse | null>(null);
   const [reports, setReports] = useState<Report[]>([]);

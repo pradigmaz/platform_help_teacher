@@ -19,11 +19,12 @@ interface ReportStudentTableProps {
   students: PublicStudentData[];
   code: string;
   attestationType: ReportAttestation;
+  buildStudentHref?: (studentId: string) => string;
 }
 type SortKey = 'name' | 'total' | 'labs' | 'attendance';
 type SortOrder = 'asc' | 'desc';
 
-export function ReportStudentTable({ data, students, code, attestationType }: ReportStudentTableProps) {
+export function ReportStudentTable({ data, students, code, attestationType, buildStudentHref }: ReportStudentTableProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [showOnlyAttention, setShowOnlyAttention] = useState(false);
   const [sortKey, setSortKey] = useState<SortKey>('name');
@@ -56,7 +57,9 @@ export function ReportStudentTable({ data, students, code, attestationType }: Re
   };
 
   const getStudentHref = (studentId: string) =>
-    buildStudentReportHref(code, studentId, attestationType, data.selected_subject_id ?? null);
+    buildStudentHref
+      ? buildStudentHref(studentId)
+      : buildStudentReportHref(code, studentId, attestationType, data.selected_subject_id ?? null);
   return (
     <Card className="rounded-3xl border-border/60 shadow-sm">
       <CardHeader className="space-y-4 border-b border-border/60 bg-muted/20 pb-5">

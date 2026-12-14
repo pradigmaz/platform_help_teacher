@@ -68,12 +68,14 @@ function AdminLayoutContent({
       <DotPattern
         className={cn(
           "[mask-image:radial-gradient(800px_circle_at_center,white,transparent)]",
-          "opacity-40 dark:opacity-20 fixed inset-0"
+          "opacity-40 dark:opacity-20 fixed inset-0 print:hidden"
         )}
       />
-      <AdminSidebar />
+      <div className="print:hidden">
+        <AdminSidebar />
+      </div>
       <div className="flex-1 min-w-0 flex flex-col relative z-10 transition-all duration-300 min-h-screen">
-        <header className="h-14 lg:h-16 border-b border-border flex items-center justify-between px-4 lg:px-8 gap-4 bg-background/40 backdrop-blur-xl sticky top-0 z-30">
+        <header className="h-14 lg:h-16 border-b border-border flex items-center justify-between px-4 lg:px-8 gap-4 bg-background/40 backdrop-blur-xl sticky top-0 z-30 print:hidden">
           <MobileSidebarTrigger />
           <div className="flex-1" />
           <AnimatedThemeToggler />

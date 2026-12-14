@@ -59,6 +59,33 @@ export const ReportsAPI = {
     const { data } = await api.get<ReportViewsResponse>(`/admin/reports/${id}/views`);
     return data;
   },
+
+  getGroupReportData: async (
+    groupId: string,
+    attestationType: 'first' | 'second' = 'first',
+    subjectId?: string,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await api.get<PublicReportData>(
+      `/admin/reports/group/${groupId}`,
+      { params: { attestation_type: attestationType, subject_id: subjectId }, signal },
+    );
+    return data;
+  },
+
+  getStudentReportData: async (
+    groupId: string,
+    studentId: string,
+    attestationType: 'first' | 'second' = 'first',
+    subjectId?: string,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await api.get<StudentDetailData>(
+      `/admin/reports/group/${groupId}/student/${studentId}`,
+      { params: { attestation_type: attestationType, subject_id: subjectId }, signal },
+    );
+    return data;
+  },
 };
 
 export const PublicReportAPI = {
