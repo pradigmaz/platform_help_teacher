@@ -23,16 +23,16 @@
 - [ ] Workspace root-owned & untracked junk cleanup: `sudo rm -rf frontend/.next` (root-owned stale types), `frontend/screenshots/`, `frontend/.next.backup.*`, `новые оценки.txt*`, `deploy/openapi_temp.json`, `output/`, `даты/`, `.playwright-mcp/`
 
 ### Phase 2: Legacy Stack & Duplication Consolidation
-- [x] Backend Tier-1 dead routes removed: unmounted `admin_works`/`admin_work_submissions` in `api.py`, removed `PATCH /lab-settings`, `GET /lectures/grouped`, `GET /admin/schedule/conflicts`, `PATCH /grades/{grade_id}`, `GET /grades/max-allowed/{lesson_id}`, and 4 unused `admin_subjects.py` routes (kept `grades_bulk.py` & `DELETE /grades/{grade_id}` used by tests)
-- [ ] Remaining 2 Tier-1 routes (`groups/settings.py` `PATCH /lab-settings`, `public_reports.py` `GET /check`) + `models/work*.py` DB cleanup decision
-- [ ] Consolidate `ScheduleParser` vs `SyncScheduleParser` (`schedule_parser.py`), retire thin shims (`telegram_service.py`, `bot_service.py`, `attestation_service.py`), switch `BeautifulSoup` `"html.parser"` -> `"lxml"` (`html_parser.py:96`)
-- [ ] Frontend API & type consolidation: run `npm run generate-types` (`schema.d.ts`), deduplicate `/users/me*` endpoints, move `lectures-api.ts` and raw `api.*` hook calls into `lib/api/`
+- [x] Backend Tier-1 dead routes removed: unmounted `admin_works`/`admin_work_submissions` in `api.py`, removed `PATCH /lab-settings` (`admin_labs/lab_settings.py` и `groups/settings.py`), `GET /lectures/grouped`, `GET /admin/schedule/conflicts`, `PATCH /grades/{grade_id}`, `GET /grades/max-allowed/{lesson_id}`, `GET /report/{code}/check` (`public_reports.py`), and 4 unused `admin_subjects.py` routes (kept `grades_bulk.py` & `DELETE /grades/{grade_id}` used by tests; `models/work*.py` kept until separate DB migration)
+- [x] Consolidate `ScheduleParser` vs `SyncScheduleParser` (`_BaseScheduleParser` in `schedule_parser.py`), retire thin shims (`telegram_service.py`, `bot_service.py`, `attestation_service.py`), switch `BeautifulSoup` `"html.parser"` -> `"lxml"` (`html_parser.py:96`)
+- [x] Frontend API & types: generated `schema.d.ts` (15961 lines from OpenAPI), deduplicated `/users/me*` into `lib/api/users.ts`, moved `lectures-api.ts` -> `lib/api/lectures.ts`, and moved remaining raw `api.*` calls from hooks/components into `lib/api/` (`journal.ts`, `feedback.ts`, `schedule-admin.ts`, `admin-operations.ts`)
 - [x] Consolidate overlapping docs (`.kiro/`, `.specs/`, `.codex-planning/`, `md/`, `.codex/`) into `docs/specs/` (`student-registration-invite-codes.md`, `multi-subject-limitations.md`, `student-cabinet-unification.md`) and archived legacy docs to `backups/legacy_docs_archive_2026-12-09.tar.gz`
 
-### Phase 3: Domain Workstreams (Backlog)
-- [ ] Multi-subject `LabSettings` / `AttestationSettings` scoping (VGLTU substitutions, see `docs/specs/multi-subject-limitations.md`)
+### Phase 3: Domain Workstreams (Priority: `APP_MODE=local_teacher`)
+- [ ] Почасовая нагрузка (до 300 ак. ч/учебный год): учёт факт/план из расписания и журнала, контроль лимита и выгрузка табеля (`local_teacher`)
+- [ ] Multi-subject `AttestationSettings` P2 tails (`GroupSubjectOfferingPolicy` already implemented for `LabSettings`; remaining: `expected_lessons_per_week`/weights, `get_current_semester_key()`, `student/bootstrap.py:78-87`)
 - [ ] Close open review tails (`deadline-review`, `admin-playwright-risk-closure`)
-- [ ] `APP_MODE=full`: proper student registration & invite-code FSM (`docs/specs/student-registration-invite-codes.md`)
+- [ ] [Low Priority / Deferred] `APP_MODE=full`: proper student registration & invite-code FSM (`docs/specs/student-registration-invite-codes.md`)
 
 ## 3. Invariants, Taboos & Architecture Decisions
 
