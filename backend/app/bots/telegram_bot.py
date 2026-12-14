@@ -27,6 +27,7 @@ def get_bot() -> Bot | None:
         )
     return _bot_instance
 
+
 # Диспетчер и роутер
 dp = Dispatcher()
 router = Router()

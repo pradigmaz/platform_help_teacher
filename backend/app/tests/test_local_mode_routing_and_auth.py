@@ -78,7 +78,11 @@ def test_dev_login_works_in_local_mode_with_production_env_and_http_cookies():
         patch.object(settings, "APP_MODE", "local_teacher"),
         patch.object(settings, "ENVIRONMENT", "production"),
         patch.object(settings, "COOKIE_SECURE", None),
-        patch("app.api.v1.endpoints.auth.session_service.create_session", new_callable=AsyncMock, return_value="test-session"),
+        patch(
+            "app.api.v1.endpoints.auth.session_service.create_session",
+            new_callable=AsyncMock,
+            return_value="test-session",
+        ),
         patch("app.api.v1.endpoints.auth.security.create_access_token", return_value="test-jwt"),
         patch("fastapi_csrf_protect.CsrfProtect.validate_csrf", new_callable=AsyncMock),
     ):
