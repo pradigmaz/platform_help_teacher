@@ -1,11 +1,10 @@
 import { api } from './client';
 import { buildAuthFingerprintHeaders } from './fingerprint-auth';
 import { clearSingleFlight, runSingleFlight } from '../single-flight';
+import { UsersAPI } from './users';
 import type {
   TeacherContactsData,
   TeacherContactsUpdate,
-  RelinkTelegramResponse,
-  LinkVkResponse,
 } from './types';
 
 export interface AdminProfile {
@@ -27,10 +26,7 @@ export interface AdminStats {
 }
 
 export const AdminAPI = {
-  getProfile: async (): Promise<AdminProfile> => {
-    const { data } = await api.get<AdminProfile>('/users/me');
-    return data;
-  },
+  getProfile: (): Promise<AdminProfile> => UsersAPI.getMe<AdminProfile>(),
 
   getStats: async (options?: { force?: boolean }): Promise<AdminStats> => {
     const key = 'admin:stats';
@@ -49,20 +45,16 @@ export const AdminAPI = {
     return data;
   },
 
+
   updateContacts: async (payload: TeacherContactsUpdate): Promise<TeacherContactsData> => {
     const { data } = await api.put<TeacherContactsData>('/users/profile/contacts', payload);
     return data;
   },
 
-  relinkTelegram: async (): Promise<RelinkTelegramResponse> => {
-    const { data } = await api.post<RelinkTelegramResponse>('/users/me/relink-telegram');
-    return data;
-  },
 
-  linkVk: async (): Promise<LinkVkResponse> => {
-    const { data } = await api.post<LinkVkResponse>('/users/me/link-vk');
-    return data;
-  },
+  relinkTelegram: UsersAPI.relinkTelegram,
+
+  linkVk: UsersAPI.linkVk,
 
   impersonateUser: async (userId: string): Promise<void> => {
     await api.post(`/admin/impersonate/${userId}`, undefined, {

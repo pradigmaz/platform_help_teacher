@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import api from '@/lib/api';
+import { FeedbackAPI } from '@/lib/api/feedback';
 import type { Attachment } from './types';
 
 interface ImageGalleryModalProps {
@@ -44,7 +44,7 @@ export function ImageGalleryModal({
     
     setLoading(prev => ({ ...prev, [attachment.id]: true }));
     try {
-      const { data } = await api.get(`/feedback/${feedbackId}/attachments/${attachment.id}/url`);
+      const data = await FeedbackAPI.getAttachmentUrl(feedbackId, attachment.id);
       setUrls(prev => ({ ...prev, [attachment.id]: data.url }));
     } catch {
       toast.error('Не удалось загрузить изображение');

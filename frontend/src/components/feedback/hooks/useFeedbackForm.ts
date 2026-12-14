@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import axios from 'axios';
-import api from '@/lib/api';
+import { FeedbackAPI } from '@/lib/api/feedback';
 import { feedbackDefaults, feedbackSchema, type FeedbackFormValues } from '../schema';
 import type { FeedbackSubmitResult, UploadResult } from '../types';
 
@@ -46,9 +46,7 @@ export function useFeedbackForm({ attachments, onSuccess, onError }: UseFeedback
         setUploadFailed(false);
 
         // Step 1: Create feedback record
-        const { data } = await api.post('/feedback', values, {
-          signal: abortControllerRef.current.signal,
-        });
+        const data = await FeedbackAPI.create(values, abortControllerRef.current.signal);
         setFeedbackCreated(true);
         setFeedbackId(data.id);
 

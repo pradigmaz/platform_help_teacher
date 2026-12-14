@@ -1,6 +1,6 @@
 'use client';
 
-import api from '@/lib/api';
+import { JournalAPI } from '@/lib/api/journal';
 import type {
   AttendanceStatus,
   Student,
@@ -37,7 +37,7 @@ async function loadLessonStudents(currentLesson: LessonSnapshot): Promise<Studen
   }
 
   try {
-    const { data: students } = await api.get<Student[]>(`/admin/groups/${currentLesson.group_id}/students`);
+    const students = await JournalAPI.getGroupStudents<Student[]>(currentLesson.group_id);
 
     if (currentLesson.subgroup === null || currentLesson.subgroup === undefined) {
       return students;
@@ -58,9 +58,9 @@ async function loadLessonAttendance(
   }
 
   try {
-    const { data: attendanceData } = await api.get('/admin/journal/attendance', {
-      params: { group_id: currentLesson.group_id, lesson_ids: [currentLesson.id] },
-    });
+    const attendanceData = await JournalAPI.getAttendance<
+      Array<{ student_id: string; status: AttendanceStatus }>
+    >({ group_id: currentLesson.group_id, lesson_ids: [currentLesson.id] });
 
     return Object.fromEntries(
       attendanceData.map((record: { student_id: string; status: AttendanceStatus }) => [
@@ -75,8 +75,8 @@ async function loadLessonAttendance(
 
 async function loadLessonGrades(lessonId: string): Promise<Record<string, StudentGradeData>> {
   try {
-    const { data: gradeData } = await api.get('/admin/journal/grades', {
-      params: { lesson_ids: [lessonId] },
+    const gradeData = await JournalAPI.getGrades<Parameters<typeof buildGradeMap>[0]>({
+      lesson_ids: [lessonId],
     });
     return buildGradeMap(gradeData);
   } catch {
@@ -90,11 +90,9 @@ async function loadAvailableWorkNumbers(subjectId?: string | null): Promise<numb
   }
 
   try {
-    const { data: labs } = await api.get<Array<{ number: number }>>('/admin/labs', {
-      params: {
-        subject_id: subjectId,
-        limit: 500,
-      },
+    const labs = await JournalAPI.getLabs({
+      subject_id: subjectId,
+      limit: 500,
     });
 
     return Array.from(

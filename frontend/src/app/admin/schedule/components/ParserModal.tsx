@@ -13,7 +13,8 @@ import {
   DialogFooter,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { api, type ParseScheduleResponse } from '@/lib/api';
+import { type ParseScheduleResponse } from '@/lib/api';
+import { ScheduleAdminAPI } from '@/lib/api/schedule-admin';
 import { toast } from '@/components/ui/sonner';
 
 interface ParserModalProps {
@@ -43,7 +44,7 @@ export function ParserModal({ open, onOpenChange, onSuccess }: ParserModalProps)
     setResult(null);
     
     try {
-      const { data } = await api.post<ParseScheduleResponse>('/admin/schedule/parse', {
+      const data = await ScheduleAdminAPI.parseSchedule<ParseScheduleResponse>({
         teacher_name: teacher.trim(),
         start_date: startDate,
         ...(endDate ? { end_date: endDate } : {}),

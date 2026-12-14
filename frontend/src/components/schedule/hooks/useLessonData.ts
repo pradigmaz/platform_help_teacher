@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import type { AxiosError } from 'axios';
 import { toast } from 'sonner';
-import api, { ApiError } from '@/lib/api';
+import { ApiError } from '@/lib/api';
+import { JournalAPI } from '@/lib/api/journal';
 import type { Student, LessonData, LessonStatus, AttendanceStatus, StudentGradeData, LessonSheetSyncData } from '../types';
 import { canHaveGrade } from '../constants';
 import {
@@ -216,7 +217,7 @@ export function useLessonData({
         grades,
       });
 
-      const { data } = await api.post(`/admin/lessons/${lesson.id}/sheet`, {
+      const data = await JournalAPI.saveLessonSheet<LessonSheetSyncData>(lesson.id, {
         topic,
         lesson_work_number: workNumber,
         status,

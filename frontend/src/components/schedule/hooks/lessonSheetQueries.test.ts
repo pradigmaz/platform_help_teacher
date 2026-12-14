@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import api from '@/lib/api';
+import { api } from '@/lib/api/client';
 import { loadLessonSheetResources } from './lessonSheetQueries';
 import type { LessonSnapshot } from './lessonSheetState';
 
-vi.mock('@/lib/api', () => ({
-  default: {
+vi.mock('@/lib/api/client', () => ({
+  api: {
     get: vi.fn(),
   },
 }));

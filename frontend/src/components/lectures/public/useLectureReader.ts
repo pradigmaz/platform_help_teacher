@@ -2,7 +2,7 @@
 'use no memo';
 
 import { useEffect, useState, useCallback } from 'react';
-import { PublicLecturesAPI, type LectureResponse } from '@/lib/lectures-api';
+import { PublicLecturesAPI, type LectureResponse } from '@/lib/api/lectures';
 import type { ReaderSettings, TOCItem } from './types';
 
 type LoadingState = 'loading' | 'success' | 'error' | 'not_found';

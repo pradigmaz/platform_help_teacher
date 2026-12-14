@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { addDays, addWeeks, format, getDay, startOfWeek } from 'date-fns';
-import api, { ScheduleAPI } from '@/lib/api';
+import { ScheduleAPI } from '@/lib/api';
+import { ScheduleAdminAPI } from '@/lib/api/schedule-admin';
 import { toast } from '@/components/ui/sonner';
 import type { GroupedLecture, LessonSheetData } from '@/components/schedule';
 import {
@@ -182,7 +183,7 @@ export function useScheduleAdminPage() {
           payload.ended_early = false;
         }
 
-        await api.patch(`/admin/lessons/${lessonId}`, payload);
+        await ScheduleAdminAPI.updateLesson(lessonId, payload);
         toast.success(
           action === 'cancel'
             ? 'Занятие отменено'

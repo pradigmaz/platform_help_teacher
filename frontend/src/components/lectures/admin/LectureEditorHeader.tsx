@@ -42,7 +42,7 @@ import {
   clearAdminLecturesList,
   removeAdminLectureListItem,
 } from '@/lib/admin-lectures-cache';
-import { LecturesAPI, type LectureResponse } from '@/lib/lectures-api';
+import { LecturesAPI, type LectureResponse } from '@/lib/api/lectures';
 import { downloadMarkdownFile, lexicalToMarkdown } from '@/lib/utils/lexical-markdown';
 
 type PreviewMode = 'off' | 'split' | 'full';

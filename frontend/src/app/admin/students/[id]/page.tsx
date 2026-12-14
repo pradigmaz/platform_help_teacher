@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import { BlurFade } from '@/components/ui/blur-fade';
 import dynamic from 'next/dynamic';
-import api from '@/lib/api';
+import { AdminOpsAPI } from '@/lib/api/admin-operations';
 import { runSingleFlight } from '@/lib/single-flight';
 import { StudentActivitiesList } from '@/components/admin/StudentActivitiesList';
 import { StudentAuditHistory } from '@/components/admin/StudentAuditHistory';
@@ -42,12 +42,9 @@ export default function StudentProfilePage() {
   const requestIdRef = useRef(0);
 
   const fetchStudentProfile = useCallback(async (requestId = requestIdRef.current) => {
-    const data = await runSingleFlight(`admin-student-profile:${studentId}`, async () => {
-      const response = await api.get<StudentProfile>(`/admin/students/${studentId}`, {
-        params: { include_labs: false },
-      });
-      return response.data;
-    });
+    const data = await runSingleFlight(`admin-student-profile:${studentId}`, () =>
+      AdminOpsAPI.getStudentProfile<StudentProfile>(studentId, { include_labs: false }),
+    );
     if (requestIdRef.current === requestId) {
       setStudent(data);
       setError(null);
@@ -62,10 +59,9 @@ export default function StudentProfilePage() {
       }
 
       try {
-        const data = await runSingleFlight(`admin-student-labs:${studentId}`, async () => {
-          const response = await api.get<LabSubmission[]>(`/admin/students/${studentId}/labs`);
-          return response.data;
-        });
+        const data = await runSingleFlight(`admin-student-labs:${studentId}`, () =>
+          AdminOpsAPI.getStudentLabs<LabSubmission[]>(studentId),
+        );
         if (requestIdRef.current === requestId) {
           setLabs(data);
         }
@@ -90,7 +86,7 @@ export default function StudentProfilePage() {
   const handleResetTelegram = async () => {
     try {
       setResettingTelegram(true);
-      await api.post(`/admin/students/${studentId}/reset-telegram`);
+      await AdminOpsAPI.resetStudentTelegram(studentId);
       toast.success('Telegram отвязан');
       await fetchStudentProfile();
     } catch {
@@ -103,7 +99,7 @@ export default function StudentProfilePage() {
   const handleResetVk = async () => {
     try {
       setResettingVk(true);
-      await api.post(`/admin/students/${studentId}/reset-social?platform=vk`);
+      await AdminOpsAPI.resetStudentSocial(studentId, 'vk');
       toast.success('VK отвязан');
       await fetchStudentProfile();
     } catch {

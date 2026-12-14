@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from '@/components/ui/sonner';
-import api, {
+import { ScheduleAdminAPI } from '@/lib/api/schedule-admin';
+import {
   type ScheduleAutoParseResponse,
   type ScheduleParserConfig,
   type ScheduleParserConfigResponse,
@@ -47,7 +48,7 @@ export function useAutoParserSettings({
 
   const loadConfig = useCallback(async () => {
     try {
-      const { data } = await api.get<ScheduleParserConfigResponse | null>('/admin/schedule/parser-config');
+      const data = await ScheduleAdminAPI.getParserConfig<ScheduleParserConfigResponse>();
       if (data) {
         setConfig({
           enabled: data.enabled,
@@ -77,7 +78,7 @@ export function useAutoParserSettings({
   const handleSave = useCallback(async () => {
     setIsSaving(true);
     try {
-      const { data } = await api.post<ScheduleParserConfigResponse>('/admin/schedule/parser-config', config);
+      const data = await ScheduleAdminAPI.saveParserConfig<ScheduleParserConfigResponse>(config);
       setConfig({
         enabled: data.enabled,
         teacher_name: data.teacher_name,
@@ -100,7 +101,7 @@ export function useAutoParserSettings({
     setParseResult(null);
     onParsingChange?.(true);
     try {
-      const { data } = await api.post<ScheduleAutoParseResponse>('/admin/schedule/parse-now');
+      const data = await ScheduleAdminAPI.parseNow<ScheduleAutoParseResponse>();
       setParseResult(data);
       await loadConfig();
       toast.success(`Создано ${data.lessons_created} занятий`);

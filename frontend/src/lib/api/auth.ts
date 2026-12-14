@@ -1,5 +1,6 @@
 import { api } from './client';
 import { buildAuthFingerprintHeaders } from './fingerprint-auth';
+import { UsersAPI } from './users';
 import type { AuthResponse, User } from './types';
 
 export interface AuthStatusResponse {
@@ -49,8 +50,5 @@ export const AuthAPI = {
     return data;
   },
 
-  me: async () => {
-    const { data } = await api.get<User>('/users/me');
-    return data;
-  }
+  me: () => UsersAPI.getMe<User>(),
 };

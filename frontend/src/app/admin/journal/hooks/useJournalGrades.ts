@@ -2,7 +2,8 @@
 
 import { useState, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
-import api, { AttestationAPI, AttestationType, AttestationResult } from '@/lib/api';
+import { AttestationAPI, AttestationType, AttestationResult } from '@/lib/api';
+import { JournalAPI } from '@/lib/api/journal';
 import type { GradeData } from '../lib/journal-constants';
 import type { AttestationPeriod } from './useJournalFilters';
 
@@ -43,8 +44,8 @@ export function useJournalGrades({ onStatsRefetch }: UseJournalGradesProps): Use
     }
     
     try {
-      const { data } = await api.get('/admin/journal/grades', {
-        params: { lesson_ids: lessonIds }
+      const data = await JournalAPI.getGrades<Array<GradeData & { lesson_id: string; student_id: string }>>({
+        lesson_ids: lessonIds
       });
       
       const gradeMap: Record<string, Record<string, GradeData>> = {};
@@ -130,12 +131,12 @@ export function useJournalGrades({ onStatsRefetch }: UseJournalGradesProps): Use
     setIsSaving(true);
     try {
       if (grade === null) {
-        await api.delete('/admin/journal/grades', {
-          params: { lesson_id: lessonId, student_id: studentId }
+        await JournalAPI.deleteGrade({
+          lesson_id: lessonId, student_id: studentId
         });
         debouncedStatsRefetch();
       } else {
-        await api.post('/admin/journal/grades', {
+        await JournalAPI.upsertGrade({
           lesson_id: lessonId,
           student_id: studentId,
           grade,

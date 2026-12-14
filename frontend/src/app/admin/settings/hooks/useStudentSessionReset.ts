@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
-import api from '@/lib/api';
+import { AdminOpsAPI } from '@/lib/api/admin-operations';
 
 export function useStudentSessionReset() {
   const [revokeLoading, setRevokeLoading] = useState(false);
@@ -14,7 +14,7 @@ export function useStudentSessionReset() {
 
     setRevokeLoading(true);
     try {
-      const { data } = await api.post('/admin/impersonate/sessions/revoke-all-students');
+      const data = await AdminOpsAPI.revokeAllStudentSessions();
       toast.success(`Выкинуто ${data.sessions_revoked} сессий у ${data.students_count} студентов`);
     } catch {
       toast.error('Ошибка при выкидывании сессий');

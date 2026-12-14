@@ -1,4 +1,5 @@
 import { api } from './client';
+import { UsersAPI } from './users';
 import { invalidateCached, invalidateCachedByPrefix, loadCached } from './read-cache';
 import type {
   StudentProfile,
@@ -9,7 +10,6 @@ import type {
   StudentExamPrepOffering,
   StudentExamPrepResponse,
   StudentTeacherContacts,
-  RelinkTelegramResponse,
   StudentActivities,
   AttestationSubjectOption,
   StudentDashboardBootstrap,
@@ -25,6 +25,7 @@ export const StudentAPI = {
     const { data } = await api.get<StudentProfile>('/student/profile');
     return data;
   },
+
 
   getDashboardBootstrap: async (options?: { forceRefresh?: boolean }) => {
     return loadCached(
@@ -110,20 +111,17 @@ export const StudentAPI = {
     return data;
   },
 
+
   getTeacherContacts: async (): Promise<StudentTeacherContacts> => {
     const { data } = await api.get<StudentTeacherContacts>('/student/teacher/contacts');
     return data;
   },
 
-  relinkTelegram: async (): Promise<RelinkTelegramResponse> => {
-    const { data } = await api.post<RelinkTelegramResponse>('/users/me/relink-telegram');
-    return data;
-  },
 
-  linkVk: async (): Promise<RelinkTelegramResponse> => {
-    const { data } = await api.post<RelinkTelegramResponse>('/users/me/link-vk');
-    return data;
-  },
+  relinkTelegram: UsersAPI.relinkTelegram,
+
+
+  linkVk: UsersAPI.linkVk,
 
   getActivities: async (attestationType: 'first' | 'second' = 'first', subjectId?: string) => {
     const params = new URLSearchParams({ attestation_type: attestationType });

@@ -1,6 +1,6 @@
 'use client';
 
-import type { LectureListResponse, LectureResponse } from '@/lib/lectures-api';
+import type { LectureListResponse, LectureResponse } from '@/lib/api/lectures';
 
 export interface AdminLectureSubject {
   id: string;

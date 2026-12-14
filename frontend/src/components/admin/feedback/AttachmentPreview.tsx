@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Loader2, Image as ImageIcon } from 'lucide-react';
 import { toast } from 'sonner';
-import api from '@/lib/api';
+import { FeedbackAPI } from '@/lib/api/feedback';
 import type { Attachment } from './types';
 
 interface AttachmentPreviewProps {
@@ -20,7 +20,7 @@ export function AttachmentPreview({ feedbackId, attachment, onClick }: Attachmen
   useEffect(() => {
     const loadUrl = async () => {
       try {
-        const { data } = await api.get(`/feedback/${feedbackId}/attachments/${attachment.id}/url`);
+        const data = await FeedbackAPI.getAttachmentUrl(feedbackId, attachment.id);
         setUrl(data.url);
       } catch {
         toast.error('Не удалось загрузить изображение');

@@ -2,7 +2,7 @@
 'use no memo';
 
 import { useState, useEffect, useCallback } from 'react';
-import api from '@/lib/api';
+import { JournalAPI } from '@/lib/api/journal';
 import { toast } from 'sonner';
 import type { Student, GroupedLecture, AttendanceStatus, LessonStatus } from '../types';
 import { isFutureLessonDate } from './lessonDateGuards';
@@ -73,11 +73,11 @@ export function useLectureData({
 
     try {
       // Load students from admin endpoint
-      const { data: students } = await api.get(`/admin/groups/${groupId}/students`);
+      const students = await JournalAPI.getGroupStudents<Student[]>(groupId);
 
       // Load attendance
-      const { data: attData } = await api.get('/admin/journal/attendance', {
-        params: { group_id: groupId, lesson_ids: [lessonId] }
+      const attData = await JournalAPI.getAttendance<Array<{ student_id: string; status: string }>>({
+        group_id: groupId, lesson_ids: [lessonId]
       });
       const attMap: Record<string, AttendanceStatus | null> = {};
       for (const a of attData) {
@@ -197,7 +197,12 @@ export function useLectureData({
       throw new Error('future_attendance_blocked');
     }
 
-    const { data } = await api.post('/admin/lectures/grouped/sheet', {
+    const data = await JournalAPI.saveGroupedLectureSheet<{
+      items?: Array<{
+        lesson_id: string;
+        attendance: Array<{ student_id: string; status: AttendanceStatus | null }>;
+      }>;
+    }>({
       status,
       topic: topic || null,
       items,

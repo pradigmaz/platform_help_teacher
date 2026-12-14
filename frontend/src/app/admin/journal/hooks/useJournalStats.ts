@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { toast } from 'sonner';
-import api from '@/lib/api';
+import { JournalAPI } from '@/lib/api/journal';
 import type { JournalStats } from '../lib/journal-constants';
 
 export interface UseJournalStatsReturn {
@@ -36,13 +36,13 @@ export function useJournalStats({
     subjectId?: string
   ) => {
     try {
-      const { data } = await api.get('/admin/journal/stats', {
-        params: {
+      const data = await JournalAPI.getStats<JournalStats>({
+
           group_id: groupId,
           start_date: startDate,
           end_date: endDate,
           ...(subjectId && subjectId !== 'all' && { subject_id: subjectId })
-        }
+
       });
       setStats(data);
     } catch {
@@ -54,13 +54,12 @@ export function useJournalStats({
   const refetchStats = useCallback(async () => {
     if (!selectedGroupId || lessonsCount === 0 || !startDate || !endDate) return;
     try {
-      const { data } = await api.get('/admin/journal/stats', {
-        params: {
+      const data = await JournalAPI.getStats<JournalStats>({
+
           group_id: selectedGroupId,
           start_date: startDate,
           end_date: endDate,
           ...(selectedSubjectId !== 'all' && { subject_id: selectedSubjectId })
-        }
       });
       setStats(data);
     } catch {

@@ -11,7 +11,7 @@ import { BorderBeam } from '@/components/ui/border-beam';
 import { NumberTicker } from '@/components/ui/number-ticker';
 import { Sparkles } from '@/components/ui/sparkles';
 import { primeAdminLectureDetail } from '@/lib/admin-lectures-cache';
-import LecturesAPI from '@/lib/lectures-api';
+import LecturesAPI from '@/lib/api/lectures';
 import { LectureCard, CreateLectureDialog, useLectures } from '@/components/lectures/admin';
 
 export default function AdminLecturesPage() {

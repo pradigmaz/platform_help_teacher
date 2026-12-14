@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import type { SubjectBrief, LectureListResponse } from '@/lib/lectures-api';
-import LecturesAPI from '@/lib/lectures-api';
-import api from '@/lib/api';
+import type { SubjectBrief, LectureListResponse } from '@/lib/api/lectures';
+import LecturesAPI from '@/lib/api/lectures';
+import { AdminOpsAPI } from '@/lib/api/admin-operations';
 import {
   type AdminLectureSubject as Subject,
   loadAdminLecturesList,
@@ -23,7 +23,7 @@ export function useLectures() {
       const data = await loadAdminLecturesList(async () => {
         const [lecturesData, subjectsData] = await Promise.all([
           LecturesAPI.list(),
-          api.get<Subject[]>('/admin/subjects/').then((response) => response.data),
+          AdminOpsAPI.listAdminSubjects<Subject[]>(),
         ]);
 
         return { lectures: lecturesData, subjects: subjectsData };

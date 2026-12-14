@@ -15,7 +15,7 @@ import { BlurFade } from '@/components/ui/blur-fade';
 import { FeedbackCard } from '@/components/admin/feedback/FeedbackCard';
 import { ImageGalleryModal } from '@/components/admin/feedback/ImageGalleryModal';
 import { type Feedback, type FeedbackStatus, type Attachment } from '@/components/admin/feedback/types';
-import api from '@/lib/api';
+import { FeedbackAPI } from '@/lib/api/feedback';
 
 export default function FeedbackPage() {
   const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
@@ -42,10 +42,7 @@ export default function FeedbackPage() {
 
     try {
       const params = filter !== 'all' ? { status: filter } : {};
-      const { data } = await api.get<Feedback[]>('/feedback', { 
-        params,
-        signal: abortRef.current.signal,
-      });
+      const data = await FeedbackAPI.list<Feedback[]>(params, abortRef.current.signal);
       setFeedbacks(data);
     } catch (e: unknown) {
       if (e instanceof Error && e.name !== 'CanceledError') {
@@ -64,7 +61,7 @@ export default function FeedbackPage() {
   const updateStatus = useCallback(async (id: string, status: FeedbackStatus) => {
     try {
       const response = responses[id];
-      await api.patch(`/feedback/${id}`, { status, admin_response: response || undefined });
+      await FeedbackAPI.update(id, { status, admin_response: response || undefined });
       toast.success('Статус обновлён');
       await fetchFeedbacks();
     } catch {

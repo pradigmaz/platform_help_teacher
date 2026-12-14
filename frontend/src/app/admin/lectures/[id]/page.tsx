@@ -15,7 +15,7 @@ import {
   peekAdminLectureDetail,
   primeAdminLectureDetail,
 } from '@/lib/admin-lectures-cache';
-import { LecturesAPI, type LectureResponse } from '@/lib/lectures-api';
+import { LecturesAPI, type LectureResponse } from '@/lib/api/lectures';
 import { cn } from '@/lib/utils';
 
 const LectureViewer = dynamic(

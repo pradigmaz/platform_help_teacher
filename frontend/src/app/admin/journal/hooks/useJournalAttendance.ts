@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
-import api from '@/lib/api';
+import { JournalAPI } from '@/lib/api/journal';
 
 export interface UseJournalAttendanceReturn {
   attendance: Record<string, Record<string, string>>;
@@ -37,8 +37,8 @@ export function useJournalAttendance({ onStatsRefetch }: UseJournalAttendancePro
     }
     
     try {
-      const { data } = await api.get('/admin/journal/attendance', {
-        params: { group_id: groupId, lesson_ids: lessonIds }
+      const data = await JournalAPI.getAttendance<Array<{ lesson_id: string; student_id: string; status: string }>>({
+        group_id: groupId, lesson_ids: lessonIds
       });
       
       const attMap: Record<string, Record<string, string>> = {};
@@ -77,11 +77,11 @@ export function useJournalAttendance({ onStatsRefetch }: UseJournalAttendancePro
     setIsSaving(true);
     try {
       if (status === null) {
-        await api.delete('/admin/journal/attendance', {
-          params: { lesson_id: lessonId, student_id: studentId }
+        await JournalAPI.deleteAttendance({
+          lesson_id: lessonId, student_id: studentId
         });
       } else {
-        await api.post('/admin/journal/attendance/bulk', {
+        await JournalAPI.bulkUpdateAttendance({
           lesson_id: lessonId,
           records: [{ student_id: studentId, status }]
         });

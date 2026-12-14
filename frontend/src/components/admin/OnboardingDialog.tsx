@@ -17,7 +17,8 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { User, Calendar, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import api from '@/lib/api';
+import { UsersAPI } from '@/lib/api';
+import { ScheduleAdminAPI } from '@/lib/api/schedule-admin';
 import { Progress } from '@/components/ui/progress';
 import { onboardingSchema, onboardingDefaults, type OnboardingFormValues } from './onboarding-schema';
 
@@ -43,28 +44,28 @@ export function OnboardingDialog({ open, onComplete }: OnboardingDialogProps) {
     setSaving(true);
     try {
       // Сохраняем ФИО
-      await api.patch('/users/me', { full_name: values.fullName.trim() });
+      await UsersAPI.updateMe({ full_name: values.fullName.trim() });
       
       if (values.mode === 'auto') {
         // Запускаем парсинг
         setParsing(true);
         setProgress(10);
         
-        const response = await api.post('/admin/schedule/parse', {
+        const data = await ScheduleAdminAPI.parseSchedule({
           teacher_name: values.fullName.trim(),
           start_date: values.startDate,
         });
         
         setProgress(100);
         
-        const data = response.data;
+        // parsed data returned directly from ScheduleAdminAPI.parseSchedule
         toast.success(
           `Импортировано: ${data.lessons_created} занятий, новых групп: ${data.groups_created}`
         );
       }
       
       // Завершаем onboarding
-      await api.patch('/users/me', { onboarding_completed: true });
+      await UsersAPI.updateMe({ onboarding_completed: true });
       
       onComplete(values.fullName.trim());
     } catch (err: unknown) {

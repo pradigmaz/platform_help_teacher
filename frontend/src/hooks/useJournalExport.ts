@@ -2,7 +2,7 @@
  * Хук для экспорта журнала.
  */
 import { useState, useCallback } from 'react';
-import api from '@/lib/api';
+import { JournalAPI } from '@/lib/api/journal';
 
 export type ExportPeriodType = 'day' | 'week' | 'month' | 'semester' | 'custom';
 export type ExportFormat = 'xlsx' | 'csv' | 'json';
@@ -52,18 +52,15 @@ export function useJournalExport(): UseJournalExportReturn {
     setError(null);
 
     try {
-      const response = await api.get<Blob>('/admin/journal/export', {
-        params: {
-          group_id: params.groupId,
-          subgroup: params.subgroup,
-          student_id: params.studentId,
-          period_type: params.periodType,
-          period_value: params.periodValue,
-          format: params.format,
-          include_attendance: params.includeAttendance,
-          include_grades: params.includeGrades,
-        },
-        responseType: 'blob',
+      const response = await JournalAPI.exportJournal({
+        group_id: params.groupId,
+        subgroup: params.subgroup,
+        student_id: params.studentId,
+        period_type: params.periodType,
+        period_value: params.periodValue,
+        format: params.format,
+        include_attendance: params.includeAttendance,
+        include_grades: params.includeGrades,
       });
 
       // Получаем имя файла из заголовка

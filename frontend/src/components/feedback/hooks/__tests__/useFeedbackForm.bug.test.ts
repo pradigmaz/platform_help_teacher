@@ -27,11 +27,16 @@ vi.mock('sonner', () => ({
   },
 }));
 
-vi.mock('@/lib/api', () => ({
-  default: {
-    post: vi.fn(),
-  },
-}));
+vi.mock('@/lib/api/client', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/api/client')>();
+  return {
+    ...actual,
+    api: {
+      ...actual.api,
+      post: vi.fn(),
+    },
+  };
+});
 
 // Mock zodResolver
 vi.mock('@hookform/resolvers/zod', () => ({
@@ -39,7 +44,7 @@ vi.mock('@hookform/resolvers/zod', () => ({
 }));
 
 import { toast } from 'sonner';
-import api from '@/lib/api';
+import { api } from '@/lib/api/client';
 import { useFeedbackForm } from '../useFeedbackForm';
 import { makeAttachments, validFormValues } from './useFeedbackForm.test-helpers';
 

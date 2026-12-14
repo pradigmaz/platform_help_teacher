@@ -7,6 +7,7 @@ export * from './types';
 
 // API modules
 export { AuthAPI } from './auth';
+export { UsersAPI } from './users';
 export { GroupsAPI } from './groups';
 export { LabsAPI } from './labs';
 export { LabQueueAPI } from './lab-queue';

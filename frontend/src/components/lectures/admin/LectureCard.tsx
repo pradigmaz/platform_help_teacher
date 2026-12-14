@@ -22,7 +22,7 @@ import {
   ExternalLink,
   GraduationCap
 } from 'lucide-react';
-import type { LectureListResponse } from '@/lib/lectures-api';
+import type { LectureListResponse } from '@/lib/api/lectures';
 
 interface LectureCardProps {
   lecture: LectureListResponse;

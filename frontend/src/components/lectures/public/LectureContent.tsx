@@ -4,7 +4,7 @@ import { motion } from 'motion/react';
 import { LectureViewer } from '@/components/lectures/LectureViewer';
 import { LecturePublicHeader } from './LecturePublicHeader';
 import { LecturePublicTOC } from './LecturePublicTOC';
-import type { LectureResponse } from '@/lib/lectures-api';
+import type { LectureResponse } from '@/lib/api/lectures';
 import type { ReaderSettings, TOCItem } from './types';
 
 interface LectureContentProps {

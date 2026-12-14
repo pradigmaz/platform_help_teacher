@@ -8,7 +8,7 @@ import { CardSpotlight } from '@/components/ui/card-spotlight';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { api } from '@/lib/api';
+import { AdminOpsAPI } from '@/lib/api/admin-operations';
 
 interface NotificationSettings {
   channel_telegram: boolean;
@@ -35,7 +35,7 @@ export function NotificationsTab({ isVkLinked, isTelegramLinked }: Notifications
 
   const loadSettings = async () => {
     try {
-      const { data } = await api.get<NotificationSettings>('/student/notifications/settings');
+      const data = await AdminOpsAPI.getNotificationSettings<NotificationSettings>();
       setSettings(data);
     } catch {
       toast.error('Ошибка загрузки настроек');
@@ -52,7 +52,7 @@ export function NotificationsTab({ isVkLinked, isTelegramLinked }: Notifications
     setSaving(true);
     
     try {
-      await api.put('/student/notifications/settings', newSettings);
+      await AdminOpsAPI.updateNotificationSettings(newSettings);
     } catch {
       setSettings(settings); // rollback
       toast.error('Ошибка сохранения');

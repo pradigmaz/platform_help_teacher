@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { IconTarget, IconBook, IconCode, IconQuestionMark, IconFlask } from '@tabler/icons-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import api from '@/lib/api';
+import { AdminOpsAPI } from '@/lib/api/admin-operations';
 import { LectureViewer } from '@/components/lectures';
 import { getQuestionText } from '@/lib/utils/question-utils';
 
@@ -38,7 +38,7 @@ export default function PublicLabPage() {
   useEffect(() => {
     const loadLab = async () => {
       try {
-        const { data } = await api.get<PublicLab>(`/labs/view/${code}`);
+        const data = await AdminOpsAPI.getPublicLab<PublicLab>(code);
         setLab(data);
       } catch {
         setError('Лабораторная не найдена');

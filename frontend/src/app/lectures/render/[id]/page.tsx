@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { LectureViewer } from '@/components/lectures/LectureViewer';
-import { LecturesAPI, type LectureResponse } from '@/lib/lectures-api';
+import { LecturesAPI, type LectureResponse } from '@/lib/api/lectures';
 
 export default function LectureRenderPage() {
   const params = useParams();

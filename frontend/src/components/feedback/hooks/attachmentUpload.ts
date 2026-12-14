@@ -1,6 +1,6 @@
 import { type FileRejection } from 'react-dropzone';
 import axios from 'axios';
-import api from '@/lib/api';
+import { FeedbackAPI } from '@/lib/api/feedback';
 import { FEEDBACK_ALLOWED_TYPES, FEEDBACK_MAX_SIZE } from '../types';
 
 type UploadOrRetryParams = {
@@ -62,16 +62,15 @@ export async function uploadOrRetryAttachment({
     let attachmentId: string;
 
     if (existingAttachmentId) {
-      const { data } = await api.post(`/feedback/${feedbackId}/attachments/${existingAttachmentId}/presign`);
+      const data = await FeedbackAPI.presignAttachment(feedbackId, existingAttachmentId);
       uploadUrl = data.upload_url;
       attachmentId = existingAttachmentId;
     } else {
-      const params = new URLSearchParams({
+      const data = await FeedbackAPI.createAttachment(feedbackId, {
         filename: file.name,
         content_type: file.type,
-        size: file.size.toString(),
+        size: file.size,
       });
-      const { data } = await api.post(`/feedback/${feedbackId}/attachments?${params.toString()}`);
       uploadUrl = data.upload_url;
       attachmentId = data.attachment_id;
     }
@@ -91,7 +90,7 @@ export async function uploadOrRetryAttachment({
     }
 
     try {
-      await api.put(`/feedback/${feedbackId}/attachments/${attachmentId}/mark-uploaded`);
+      await FeedbackAPI.markAttachmentUploaded(feedbackId, attachmentId);
     } catch {
       // File has been uploaded; DB flag can be retried separately if needed
     }

@@ -11,7 +11,7 @@ import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { NotificationBell } from "./NotificationBell";
 import { SidebarLogo, SidebarLogoIcon } from "./sidebar-brand";
 import { getSidebarLinks, NavLink } from "./sidebar-links";
-import api from "@/lib/api";
+import { AuthAPI } from "@/lib/api/auth";
 import { StudentAPI } from "@/lib/api/student";
 
 interface AceternitySidebarProps {
@@ -64,7 +64,7 @@ export function AceternitySidebarLayout({ children, user }: AceternitySidebarPro
   const handleLogout = async () => {
     console.log('[Component:AceternitySidebar] Logout initiated');
     try {
-      await api.post('/auth/logout');
+      await AuthAPI.logout();
     } catch {
       // ignore
     }

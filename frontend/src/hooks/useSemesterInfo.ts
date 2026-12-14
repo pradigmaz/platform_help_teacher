@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import api from '@/lib/api/client';
+import { JournalAPI } from '@/lib/api/journal';
 import { loadCached } from '@/lib/api/read-cache';
 
 export interface SemesterInfo {
@@ -36,8 +36,7 @@ async function fetchSemesterInfo(): Promise<SemesterInfo> {
     inFlightSemesterInfo = loadCached(
       'public:semester-info',
       async () => {
-        const response = await api.get('/public/semester-info');
-        const data = response.data;
+        const data = await JournalAPI.getSemesterInfo();
         return {
           semesterStartDate: data.semester_start_date,
           academicYear: data.academic_year,

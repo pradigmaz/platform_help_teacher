@@ -16,7 +16,7 @@ import {
   CardContent,
 } from '@/components/ui/card';
 import { toast } from '@/components/ui/sonner';
-import api from '@/lib/api';
+import { ScheduleAdminAPI } from '@/lib/api/schedule-admin';
 
 export interface ScheduleConflict {
   id: string;
@@ -57,7 +57,7 @@ export function ConflictResolver({
   const handleResolve = async (conflictId: string, action: 'accept' | 'reject') => {
     setResolving(conflictId);
     try {
-      await api.post(`/admin/schedule/conflicts/${conflictId}/resolve`, { action });
+      await ScheduleAdminAPI.resolveConflict(conflictId, action);
       toast.success(action === 'accept' ? 'Изменение принято' : 'Изменение отклонено');
       onRefresh();
     } catch {
@@ -70,7 +70,7 @@ export function ConflictResolver({
   const handleResolveAll = async (action: 'accept' | 'reject') => {
     setResolving('all');
     try {
-      await api.post('/admin/schedule/conflicts/resolve-all', { action });
+      await ScheduleAdminAPI.resolveAllConflicts(action);
       toast.success(action === 'accept' ? 'Все изменения приняты' : 'Все изменения отклонены');
       onRefresh();
       onOpenChange(false);
