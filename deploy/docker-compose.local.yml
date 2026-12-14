@@ -61,6 +61,7 @@ services:
       args:
         NEXT_PUBLIC_APP_MODE: ${NEXT_PUBLIC_APP_MODE:-local_teacher}
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api/v1}
+        BACKEND_URL: http://backend:8000
     container_name: edu-frontend-local
     environment:
       APP_MODE: local_teacher
