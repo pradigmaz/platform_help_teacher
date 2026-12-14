@@ -89,7 +89,7 @@ async def relink_telegram(
     SECURITY: Код привязан к текущему telegram_id пользователя.
     Если у пользователя уже есть привязка, код может использовать только он.
     """
-    from app.services import bot_service
+    from app.services import bot as bot_service
 
     code = await bot_service.generate_relink_code(
         db, current_user.id, "telegram", current_social_id=current_user.telegram_id
@@ -115,7 +115,7 @@ async def link_vk(
     SECURITY: Код привязан к текущему vk_id пользователя.
     Если у пользователя уже есть привязка, код может использовать только он.
     """
-    from app.services import bot_service
+    from app.services import bot as bot_service
 
     code = await bot_service.generate_relink_code(db, current_user.id, "vk", current_social_id=current_user.vk_id)
 

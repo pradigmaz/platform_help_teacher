@@ -7,7 +7,7 @@ import pytest
 
 from app.api.deps import get_current_user, get_db
 from app.api.v1.endpoints.student.attestation import router
-from app.services.attestation_service import AttestationService
+from app.services.attestation import AttestationService
 from tests.support.http import router_client
 
 

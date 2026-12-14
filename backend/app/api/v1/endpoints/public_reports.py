@@ -5,7 +5,6 @@ Public API endpoints для публичных отчётов.
 """
 
 import logging
-from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -192,41 +191,3 @@ async def get_public_student_report(
     logger.info("Student %s report viewed from %s via report %s", student_id, client_ip, code)
 
     return student_data
-
-
-@router.get("/report/{code}/check")
-@limiter.limit("100/minute")
-async def check_report_status(
-    request: Request,
-    code: str,
-    db: AsyncSession = Depends(get_db),
-):
-    """
-    Проверить статус отчёта (существует, активен, требует PIN).
-
-    Используется для предварительной проверки перед отображением UI.
-    """
-    service = ReportService(db)
-    report = await service.get_report_by_code(code, check_active=False, check_expiry=False)
-
-    if not report:
-        return {
-            "exists": False,
-            "active": False,
-            "expired": False,
-            "has_pin": False,
-            "message": "Report not found",
-        }
-
-    is_expired = False
-    if report.expires_at and datetime.now(UTC) > report.expires_at:
-        is_expired = True
-
-    return {
-        "exists": True,
-        "active": report.is_active,
-        "expired": is_expired,
-        "has_pin": report.pin_hash is not None,
-        "report_type": report.report_type,
-        "message": ("Report expired" if is_expired else ("Report not available" if not report.is_active else "OK")),
-    }

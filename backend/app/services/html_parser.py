@@ -93,7 +93,7 @@ class ScheduleHtmlParser:
         if not html_content or not html_content.strip():
             return ParseResult(is_empty=True)
 
-        soup = BeautifulSoup(html_content, "html.parser")
+        soup = BeautifulSoup(html_content, "lxml")
 
         # Fix #18: Fallback стратегии для поиска контейнера
         table_div = self._find_schedule_container(soup)

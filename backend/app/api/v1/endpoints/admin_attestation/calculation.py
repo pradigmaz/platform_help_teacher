@@ -20,8 +20,8 @@ from app.schemas.attestation import (
 from app.schemas.attestation import (
     AttestationType as AttestationTypeSchema,
 )
+from app.services.attestation import AttestationService
 from app.services.attestation.subject_scope import list_group_subject_options_in_period
-from app.services.attestation_service import AttestationService
 
 router = APIRouter()
 

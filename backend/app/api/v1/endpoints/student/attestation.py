@@ -13,11 +13,11 @@ from app.core import error_messages as em
 from app.models.attestation_settings import AttestationType
 from app.models.user import User
 from app.schemas.attestation import AttestationSubjectOption
+from app.services.attestation import AttestationService
 from app.services.attestation.automatic_queue import resolve_student_automatic_offering
 from app.services.attestation.student_automatic_progress import resolve_student_automatic_progress
 from app.services.attestation.student_lab_progress_plan import build_student_lab_progress_plan
 from app.services.attestation.subject_scope import list_group_subject_options_in_period
-from app.services.attestation_service import AttestationService
 from app.services.offering_policy_resolver import resolve_offering_policy
 
 router = APIRouter()

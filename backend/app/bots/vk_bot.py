@@ -14,7 +14,7 @@ from vk_api.bot_longpoll import VkBotEventType, VkBotLongPoll
 from app.core.config import settings
 from app.core.time_constants import VK_LONG_POLL_RETRY_DELAY_SECONDS
 from app.db.session import AsyncSessionLocal
-from app.services import bot_service
+from app.services import bot as bot_service
 
 logger = logging.getLogger(__name__)
 

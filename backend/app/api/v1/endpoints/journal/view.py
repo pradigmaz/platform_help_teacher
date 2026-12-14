@@ -23,7 +23,7 @@ from app.schemas.journal import (
     JournalStatsResponse,
     JournalViewResponse,
 )
-from app.services.attestation_service import AttestationService
+from app.services.attestation import AttestationService
 from app.services.grade_cell_summary import summarize_lesson_grade_cell
 
 from .periods import resolve_journal_period, resolve_journal_semester_end

@@ -14,8 +14,8 @@ from app.schemas.attestation import (
 from app.schemas.attestation import (
     AttestationType as AttestationTypeSchema,
 )
+from app.services.attestation import AttestationService
 from app.services.attestation.audit import AttestationAuditService
-from app.services.attestation_service import AttestationService
 
 router = APIRouter()
 

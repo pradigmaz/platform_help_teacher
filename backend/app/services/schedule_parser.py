@@ -16,11 +16,36 @@ logger = logging.getLogger(__name__)
 __all__ = ["ParsedLesson", "ScheduleParser", "schedule_parser", "get_parser"]
 
 
-class ScheduleParser:
-    """Парсер расписания ВГЛТУ"""
+class _BaseScheduleParser:
+    """Общая логика парсинга HTML, фильтрации по датам и дедупликации."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._html_parser = ScheduleHtmlParser()
+
+    def parse_html(self, html_content: str) -> list[ParsedLesson]:
+        """Парсинг HTML расписания (делегирует в ScheduleHtmlParser)"""
+        return self._html_parser.parse(html_content)
+
+    def _filter_lessons_in_range(
+        self, lessons: list[ParsedLesson], start_date: date, end_date: date
+    ) -> list[ParsedLesson]:
+        return [lesson for lesson in lessons if start_date <= lesson.date <= end_date]
+
+    def _deduplicate(self, lessons: list[ParsedLesson]) -> list[ParsedLesson]:
+        """Убрать дубликаты занятий"""
+        seen = set()
+        unique = []
+        for lesson in lessons:
+            key = (lesson.date, lesson.lesson_number, tuple(lesson.groups), lesson.subgroup)
+            if key not in seen:
+                seen.add(key)
+                unique.append(lesson)
+        logger.info(f"Parsed {len(unique)} unique lessons")
+        return unique
+
+
+class ScheduleParser(_BaseScheduleParser):
+    """Парсер расписания ВГЛТУ"""
 
     async def fetch_schedule(self, teacher_name: str, target_date: date) -> str:
         """Получить HTML расписания на дату"""
@@ -61,10 +86,7 @@ class ScheduleParser:
                     continue
 
                 lessons = self.parse_html(html_content)
-
-                for lesson in lessons:
-                    if start_date <= lesson.date <= end_date:
-                        all_lessons.append(lesson)
+                all_lessons.extend(self._filter_lessons_in_range(lessons, start_date, end_date))
 
                 processed += PARSE_STEP_DAYS
                 if progress_callback:
@@ -78,18 +100,6 @@ class ScheduleParser:
 
         return self._deduplicate(all_lessons)
 
-    def _deduplicate(self, lessons: list[ParsedLesson]) -> list[ParsedLesson]:
-        """Убрать дубликаты занятий"""
-        seen = set()
-        unique = []
-        for lesson in lessons:
-            key = (lesson.date, lesson.lesson_number, tuple(lesson.groups), lesson.subgroup)
-            if key not in seen:
-                seen.add(key)
-                unique.append(lesson)
-        logger.info(f"Parsed {len(unique)} unique lessons")
-        return unique
-
 
 # Singleton instance
 schedule_parser = ScheduleParser()
@@ -100,14 +110,14 @@ async def get_parser() -> ScheduleParser:
     return schedule_parser
 
 
-class SyncScheduleParser:
+class SyncScheduleParser(_BaseScheduleParser):
     """
     Синхронный парсер расписания для Celery tasks.
     Использует requests вместо httpx async.
     """
 
     def __init__(self):
-        self._html_parser = ScheduleHtmlParser()
+        super().__init__()
         self._base_url = "https://kis.vgltu.ru"
         self._timeout = 30
 
@@ -141,10 +151,8 @@ class SyncScheduleParser:
                 html_content = self.fetch_schedule(teacher_name, current_date)
 
                 if html_content and html_content.strip():
-                    lessons = self._html_parser.parse(html_content)
-                    for lesson in lessons:
-                        if start_date <= lesson.date <= end_date:
-                            all_lessons.append(lesson)
+                    lessons = self.parse_html(html_content)
+                    all_lessons.extend(self._filter_lessons_in_range(lessons, start_date, end_date))
 
             except Exception as e:
                 logger.error(f"Error fetching schedule for {current_date}: {e}")
@@ -152,17 +160,6 @@ class SyncScheduleParser:
             current_date += timedelta(days=PARSE_STEP_DAYS)
 
         return self._deduplicate(all_lessons)
-
-    def _deduplicate(self, lessons: list[ParsedLesson]) -> list[ParsedLesson]:
-        """Убрать дубликаты занятий"""
-        seen = set()
-        unique = []
-        for lesson in lessons:
-            key = (lesson.date, lesson.lesson_number, tuple(lesson.groups), lesson.subgroup)
-            if key not in seen:
-                seen.add(key)
-                unique.append(lesson)
-        return unique
 
     def parse_and_import_sync(
         self, db: Any, teacher_name: str, start_date: date, end_date: date

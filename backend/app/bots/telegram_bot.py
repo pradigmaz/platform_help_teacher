@@ -7,7 +7,7 @@ from aiogram.filters import Command, CommandObject, CommandStart
 
 from app.core.config import settings
 from app.db.session import AsyncSessionLocal
-from app.services import telegram_service
+from app.services import bot as bot_service
 
 logger = logging.getLogger(__name__)
 
@@ -63,8 +63,8 @@ async def command_start_handler(message: types.Message, command: CommandObject) 
     if args:
         try:
             async with AsyncSessionLocal() as db:
-                response_text = await telegram_service.process_code_command(
-                    db=db, social_id=social_id, full_name=full_name, username=username, code=args
+                response_text = await bot_service.process_code_command(
+                    db=db, social_id=social_id, full_name=full_name, username=username, code=args, platform="telegram"
                 )
                 await message.answer(response_text)
         except Exception as e:
@@ -75,7 +75,9 @@ async def command_start_handler(message: types.Message, command: CommandObject) 
     # Без аргументов — только приветствие/OTP
     try:
         async with AsyncSessionLocal() as db:
-            response_text = await telegram_service.process_start_command(db=db, social_id=social_id, username=username)
+            response_text = await bot_service.process_start_command(
+                db=db, social_id=social_id, username=username, platform="telegram"
+            )
             await message.answer(response_text)
     except Exception as e:
         logger.error(f"Error in command_start_handler: {e}", exc_info=True)
@@ -107,8 +109,8 @@ async def command_code_handler(message: types.Message, command: CommandObject) -
 
     try:
         async with AsyncSessionLocal() as db:
-            response_text = await telegram_service.process_code_command(
-                db=db, social_id=social_id, full_name=full_name, username=username, code=code
+            response_text = await bot_service.process_code_command(
+                db=db, social_id=social_id, full_name=full_name, username=username, code=code, platform="telegram"
             )
             await message.answer(response_text)
     except Exception as e:
@@ -138,7 +140,7 @@ async def command_schedule_handler(message: types.Message) -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            response_text = await telegram_service.process_schedule_command(db=db, social_id=social_id)
+            response_text = await bot_service.process_schedule_command(db=db, social_id=social_id, platform="telegram")
             if response_text:
                 await message.answer(response_text)
     except Exception as e:
@@ -164,8 +166,8 @@ async def text_message_handler(message: types.Message) -> None:
 
     try:
         async with AsyncSessionLocal() as db:
-            response_text = await telegram_service.process_text_message(
-                db=db, social_id=social_id, text=text, username=username
+            response_text = await bot_service.process_text_message(
+                db=db, social_id=social_id, text=text, username=username, platform="telegram"
             )
             if response_text:
                 await message.answer(response_text)

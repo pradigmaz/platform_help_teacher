@@ -3,29 +3,15 @@
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import models, schemas
+from app import models
 from app.api import deps
 from app.db.session import get_db
 from app.services.group_service import GroupService
 
 router = APIRouter()
-
-
-@router.patch("/{group_id}/lab-settings", response_model=schemas.GroupResponse)
-async def update_lab_settings(
-    group_id: UUID,
-    lab_settings: schemas.LabSettingsUpdate,
-    db: AsyncSession = Depends(get_db),
-    current_user: models.User = Depends(deps.get_current_active_superuser),
-) -> Any:
-    """Не изменять legacy-настройки группы после перехода на policy связок."""
-    raise HTTPException(
-        status_code=410,
-        detail="Групповые настройки лабораторных доступны только как legacy fallback. Используйте настройки связки группа / предмет / семестр.",
-    )
 
 
 @router.post("/{group_id}/regenerate-invite-code")
